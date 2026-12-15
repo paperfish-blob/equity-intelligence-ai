@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review RKLB · Leader Analyst (mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .page { padding-bottom: 90px; }
+  .crumbs { display: flex; align-items: center; gap: 10px; color: var(--muted); margin-bottom: 14px; }
+  .title-row { display: flex; align-items: center; gap: 14px; }
+  .big-move { font-size: 22px; font-weight: 650; }
+  .timer { font: 13px var(--mono); color: var(--muted); padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .grid { display: grid; grid-template-columns: 1fr 440px; gap: 20px; align-items: start; }
+  .brief { padding: 6px 26px 22px; }
+  .sec { padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .sec:last-of-type { border-bottom: 0; }
+  .sec .eyebrow { margin-bottom: 10px; }
+  .moveline { font-size: 18px; line-height: 1.5; font-weight: 520; letter-spacing: -0.01em; }
+  .claim { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 6px 0; line-height: 1.55; }
+  .ok { color: var(--up); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  .claim.unverified .txt { text-decoration: line-through; color: var(--faint); }
+  .reason { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 6px; }
+  .ftable { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .ftable th { background: var(--surface-alt); padding: 8px 14px; }
+  .ftable td { padding: 9px 14px; }
+  .yoybar { display: inline-block; height: 8px; border-radius: 2px; background: var(--up); vertical-align: middle; margin-right: 8px; opacity: 0.75; }
+  .select { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-weight: 560; background: var(--surface); }
+  .suggest { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-bg); padding: 2px 7px; border-radius: 5px; }
+  .meta { display: flex; justify-content: space-between; padding-top: 16px; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
+  .srcpanel { padding: 18px; }
+  .headline { font-size: 15px; font-weight: 600; line-height: 1.45; margin: 10px 0 6px; }
+  .checks { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .quote { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface-alt); border-radius: 0 8px 8px 0; font-size: 13px; color: var(--muted); }
+  .evlist td { padding: 8px 18px; font-size: 13px; }
+  .evlist td:first-child { width: 120px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>Leader Analyst</div>
+  <nav class="nav"><a class="on">Tonight</a><a>History</a><a>Eval</a></nav>
+  <div class="right"><span class="dot-ok">Sources OK</span><span class="sample">Sample data</span></div>
+</header>
+
+<main class="page">
+  <div class="crumbs"><span>← Tonight</span><span>/</span><span>3 of 10</span></div>
+  <div class="header-row">
+    <div>
+      <div class="title-row">
+        <h1>RKLB</h1>
+        <span class="big-move up num">+8.4%</span>
+        <span class="tag">Top gainer</span>
+        <span class="chip pending">Pending review</span>
+      </div>
+      <div class="sub">Rocket Lab · Aerospace &amp; Defense · close $41.18 · Mon 14 Dec 2026</div>
+    </div>
+    <span class="timer">⏱ 01:42 open</span>
+  </div>
+
+  <div class="grid">
+    <!-- Brief -->
+    <section class="card brief">
+      <div class="sec">
+        <div class="eyebrow">Move</div>
+        <div class="moveline num">Up 8.4% on 2.1× its 50-day average volume, closing at a new 52-week high.<span class="src">px:1d</span><span class="src">px:vol</span><span class="src">px:52wh</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Catalysts</div>
+        <div class="claim"><span class="ok">✓</span><div>Announced a multi-launch agreement before the open on 14 Dec.<span class="src on">news:2</span></div></div>
+        <div class="claim unverified"><span class="bad">✗</span><div><span class="txt">Several analysts raised their estimates after the deal.</span><br><span class="reason">Unverified · no cited source supports this · removed from the shipped brief</span></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Fundamentals</div>
+        <div class="claim"><span class="ok">✓</span><div class="num">Sales grew 32.0% YoY in the Sep 2026 quarter, the third quarter in a row above 25%.<span class="src">fund:q0</span><span class="src">fund:q1</span><span class="src">fund:q2</span></div></div>
+        <div class="claim"><span class="ok">✓</span><div class="num">Still loss-making: EPS was −$0.05 vs −$0.08 a year earlier.<span class="src">fund:eps_q0</span></div></div>
+        <table class="ftable num">
+          <thead><tr><th>Quarter</th><th class="r">Sales</th><th>Sales YoY</th><th class="r">EPS</th><th class="r">EPS YoY</th><th class="r">Source</th></tr></thead>
+          <tbody>
+            <tr><td>Sep 2026</td><td class="r">$161.2M</td><td><span class="yoybar" style="width:64px"></span>+32.0%</td><td class="r">−0.05</td><td class="r muted">n/m</td><td class="r"><span class="src">fund:q0</span></td></tr>
+            <tr><td>Jun 2026</td><td class="r">$148.9M</td><td><span class="yoybar" style="width:56px"></span>+28.1%</td><td class="r">−0.06</td><td class="r muted">n/m</td><td class="r"><span class="src">fund:q1</span></td></tr>
+            <tr><td>Mar 2026</td><td class="r">$131.4M</td><td><span class="yoybar" style="width:52px"></span>+26.3%</td><td class="r">−0.07</td><td class="r muted">n/m</td><td class="r"><span class="src">fund:q2</span></td></tr>
+            <tr><td>Dec 2025</td><td class="r">$124.7M</td><td><span class="yoybar" style="width:38px"></span>+19.4%</td><td class="r">−0.08</td><td class="r muted">n/m</td><td class="r"><span class="src">fund:q3</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Theme</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="select">Space &amp; defense <span class="muted">▾</span></span>
+          <span class="suggest">Suggested</span>
+        </div>
+        <div class="claim" style="margin-top:8px"><span class="ok">✓</span><div class="num">Space &amp; defense proxy ETFs are up 5.1% over 5 days, 3rd of 15 themes tonight.<span class="src">theme:space:5d</span></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Open risks</div>
+        <div class="claim"><span class="ok">✓</span><div class="num">Trades 38.2% above its 50-day average.<span class="src">px:sma50</span></div></div>
+        <div class="claim"><span class="ok">✓</span><div class="num">Next earnings expected in 41 days (24 Feb).<span class="src">fund:earn</span></div></div>
+      </div>
+
+      <div class="meta">
+        <span class="disclaimer">For research only. Not investment advice.</span>
+        <span class="disclaimer num">6 of 7 claims verified · 1 removed · prompt p-07</span>
+      </div>
+    </section>
+
+    <!-- Side -->
+    <aside class="side">
+      <section class="card">
+        <div class="card-hd"><h2>Price · 6 months</h2><div class="legend"><span><i style="background:var(--ink)"></i>Close</span><span><i style="background:var(--accent)"></i>50d</span><span><i style="background:var(--amber)"></i>200d</span></div></div>
+        <svg id="chart" width="438" height="230" viewBox="0 0 438 230"></svg>
+      </section>
+
+      <section class="card srcpanel">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">Source</span><span class="src on">news:2</span></div>
+        <div class="headline">Rocket Lab signs multi-launch agreement with a commercial satellite operator</div>
+        <div class="muted" style="font-size:13px">Press release · 14 Dec 2026, 08:05 ET · 6 hr ago<br>Fetched 16:38 ET from Finviz news</div>
+        <div class="quote">“…has signed a multi-launch agreement covering…”</div>
+        <div class="checks">
+          <span><span class="ok">✓</span> Fresh: 0 of 5 trading days old</span>
+          <span><span class="ok">✓</span> Grounding judge: headline supports the claim</span>
+          <span><span class="ok">✓</span> Advice filter: clean</span>
+        </div>
+        <div style="margin-top:16px"><a class="link">Open article ↗</a></div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><h2>Evidence used</h2><span class="muted" style="font-size:12px">14 items</span></div>
+        <table class="evlist num">
+          <tr><td><span class="src">px:1d</span></td><td>+8.4%</td><td class="r muted">yfinance</td></tr>
+          <tr><td><span class="src">px:vol</span></td><td>2.1× 50-day avg</td><td class="r muted">yfinance</td></tr>
+          <tr><td><span class="src">fund:q0</span></td><td>Sales YoY +32.0%</td><td class="r muted">Finviz statements</td></tr>
+          <tr><td><span class="src">fund:earn</span></td><td>24 Feb 2027 (est.)</td><td class="r muted">Finviz quote</td></tr>
+          <tr><td><span class="src">theme:space:5d</span></td><td>+5.1%</td><td class="r muted">yfinance</td></tr>
+        </table>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="actionbar">
+  <button class="btn danger">Reject <span class="kbd">R</span></button>
+  <span class="muted" style="font-size:12px;margin-left:8px">J / K next · previous</span>
+  <span class="spacer"></span>
+  <button class="btn">Edit <span class="kbd">E</span></button>
+  <button class="btn primary">Approve <span class="kbd">⏎</span></button>
+</div>
+
+<script>
+  // Deterministic sample price series with 50d and 200d averages.
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const n = 330, px = []; let p = 18;
+  for (let i = 0; i < n; i++) { p *= 1 + (rnd() - 0.47) * 0.045 + (i > 250 ? 0.004 : 0); px.push(p); }
+  px[n - 1] = px[n - 2] * 1.084;
+  const ma = (k) => px.map((_, i) => i < k - 1 ? null : px.slice(i - k + 1, i + 1).reduce((a, b) => a + b) / k);
+  const view = 126, s = n - view, w = 438, h = 190, pad = 14;
+  const vals = px.slice(s), m50 = ma(50).slice(s), m200 = ma(200).slice(s);
+  const all = vals.concat(m50, m200).filter(v => v != null);
+  const lo = Math.min(...all) * 0.97, hi = Math.max(...all) * 1.02;
+  const X = i => pad + i * (w - 2 * pad) / (view - 1), Y = v => pad + (hi - v) / (hi - lo) * (h - 2 * pad);
+  const path = arr => arr.map((v, i) => v == null ? '' : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  let svg = '';
+  for (let i = 0; i < view; i++) { const vh = 6 + rnd() * 22 + (i === view - 1 ? 28 : 0); svg += `<rect x="${X(i) - 1.2}" y="${230 - vh - 4}" width="2.4" height="${vh}" fill="rgba(12,13,16,${i === view - 1 ? 0.5 : 0.12})"/>`; }
+  svg += `<polyline points="${path(m200)}" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  svg += `<polyline points="${path(m50)}" fill="none" stroke="#5b6cff" stroke-width="1.5"/>`;
+  svg += `<polyline points="${path(vals)}" fill="none" stroke="#0c0d10" stroke-width="1.8"/>`;
+  svg += `<circle cx="${X(view - 1)}" cy="${Y(vals[view - 1])}" r="4" fill="#0f8a5f" stroke="#fff" stroke-width="2"/>`;
+  document.getElementById('chart').innerHTML = svg;
+</script>
+</body>
+</html>

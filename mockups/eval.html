@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eval · Leader Analyst (mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .type { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--surface-alt); color: var(--muted); }
+  .type.ns { background: var(--accent-bg); color: var(--accent); }
+  .pass { color: var(--up); font-weight: 650; }
+  .miss { color: var(--amber); font-weight: 650; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .gs td { padding: 10px 18px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+  .note { padding: 12px 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>Leader Analyst</div>
+  <nav class="nav"><a>Tonight</a><a>History</a><a class="on">Eval</a></nav>
+  <div class="right"><span class="dot-ok">Sources OK</span><span class="sample">Sample data</span></div>
+</header>
+
+<main class="page">
+  <div class="header-row">
+    <div>
+      <div class="eyebrow">Eval</div>
+      <h1>v1 success metrics · 4 weeks</h1>
+      <div class="sub">16 Nov – 14 Dec 2026 · 19 nights · 186 briefs · targets from the spec, reset after week 1</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn">Weekly ▾</button>
+      <button class="btn primary">▶ Run golden set</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <table class="num">
+      <thead><tr><th>Type</th><th>Metric</th><th class="r">Target</th><th class="r">Actual</th><th>Week 1 → 4</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><span class="type ns">North star</span></td><td>Review time per night</td><td class="r">≤ 30 min</td><td class="r"><b>24 min</b></td><td><svg class="spark" data-v="52,38,29,24" data-good="down"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Quality</span></td><td>Numeric claims that match source</td><td class="r">≥ 98%</td><td class="r"><b>99.1%</b></td><td><svg class="spark" data-v="97.2,98.4,98.9,99.1"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Quality</span></td><td>Shipped claims with a valid citation</td><td class="r">100%</td><td class="r"><b>100%</b></td><td><svg class="spark" data-v="100,100,100,100"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Adoption</span></td><td>Approved with no or light edits</td><td class="r">≥ 70%</td><td class="r"><b>66%</b></td><td><svg class="spark" data-v="48,57,62,66"></svg></td><td class="miss">✗ Below</td></tr>
+        <tr><td><span class="type">Adoption</span></td><td>Nights the analyst is used</td><td class="r">4 of 5</td><td class="r"><b>19 of 20</b></td><td><svg class="spark" data-v="4,5,5,5"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Outcome</span></td><td>Theme tags that agree with you</td><td class="r">≥ 80%</td><td class="r"><b>82%</b></td><td><svg class="spark" data-v="71,76,80,82"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Guardrail</span></td><td>Advice language that reached you</td><td class="r">0</td><td class="r"><b>0</b></td><td><svg class="spark" data-v="0,0,0,0"></svg></td><td class="pass">✓ Met</td></tr>
+        <tr><td><span class="type">Guardrail</span></td><td>Briefs that fell back to data only</td><td class="r">&lt; 20%</td><td class="r"><b>14%</b></td><td><svg class="spark" data-v="24,18,15,14" data-good="down"></svg></td><td class="pass">✓ Met</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-hd"><h2>Golden set · v3</h2><span class="muted" style="font-size:12px">50 frozen ticker-days · prompt p-07 · run 13 Dec</span></div>
+      <table class="gs num">
+        <thead><tr><th>Check</th><th class="r">p-06</th><th class="r">p-07</th><th class="r">Gate</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Numeric match</td><td class="r muted">98.6%</td><td class="r"><b>99.1%</b></td><td class="r">≥ 98%</td><td class="pass">✓</td></tr>
+          <tr><td>Citation coverage</td><td class="r muted">100%</td><td class="r"><b>100%</b></td><td class="r">100%</td><td class="pass">✓</td></tr>
+          <tr><td>Catalyst grounding (judge)</td><td class="r muted">93.0%</td><td class="r"><b>96.0%</b></td><td class="r">≥ 95%</td><td class="pass">✓</td></tr>
+          <tr><td>Advice leakage</td><td class="r muted">0</td><td class="r"><b>0</b></td><td class="r">0</td><td class="pass">✓</td></tr>
+          <tr><td>Fallback rate</td><td class="r muted">18%</td><td class="r"><b>12%</b></td><td class="r">&lt; 20%</td><td class="pass">✓</td></tr>
+        </tbody>
+      </table>
+      <div class="note">p-07 passes every gate, so it can ship. Weekly human spot check: 20 briefs, 19 grounded.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd"><h2>Theme backtest</h2><div class="legend"><span><i style="background:var(--accent)"></i>Tagged theme baskets</span><span><i style="background:rgba(12,13,16,.25)"></i>Equal-weight candidates</span></div></div>
+      <svg id="bt" width="660" height="230" viewBox="0 0 660 230"></svg>
+      <div class="note">Average forward return, close to close from the brief date. +60D needs more history. Not a trading signal.</div>
+    </section>
+  </div>
+  <p class="disclaimer" style="margin-top:14px">For research only. Not investment advice.</p>
+</main>
+
+<script>
+  // Sparklines
+  document.querySelectorAll('svg.spark').forEach(el => {
+    const v = el.dataset.v.split(',').map(Number), w = 120, h = 26, p = 4;
+    el.setAttribute('width', w); el.setAttribute('height', h);
+    const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+    const pts = v.map((x, i) => [p + i * (w - 2 * p) / (v.length - 1), hi === lo ? h / 2 : p + (hi - x) / r * (h - 2 * p)]);
+    el.innerHTML = `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#5b6cff" stroke-width="1.8"/>` +
+      `<circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="3" fill="#5b6cff"/>`;
+  });
+  // Grouped bars: tagged vs equal-weight
+  const groups = [['+5D', 1.8, 1.1], ['+20D', 4.6, 2.9], ['+60D', null, null]];
+  const W = 660, H = 230, base = 180, scale = 28, gw = 200;
+  let s = `<line x1="40" x2="${W - 20}" y1="${base}" y2="${base}" stroke="rgba(12,13,16,.15)"/>`;
+  [0, 2, 4].forEach(t => { const y = base - t * scale; s += `<text x="30" y="${y + 4}" font-size="11" text-anchor="end" fill="rgba(12,13,16,.45)">${t}%</text>`; if (t) s += `<line x1="40" x2="${W - 20}" y1="${y}" y2="${y}" stroke="rgba(12,13,16,.06)"/>`; });
+  groups.forEach(([label, a, b], i) => {
+    const x = 90 + i * gw;
+    if (a == null) {
+      s += `<rect x="${x}" y="${base - 60}" width="100" height="60" rx="6" fill="none" stroke="rgba(12,13,16,.2)" stroke-dasharray="4 3"/><text x="${x + 50}" y="${base - 26}" font-size="12" text-anchor="middle" fill="rgba(12,13,16,.45)">pending</text>`;
+    } else {
+      s += `<rect x="${x}" y="${base - a * scale}" width="46" height="${a * scale}" rx="4" fill="#5b6cff"/><text x="${x + 23}" y="${base - a * scale - 7}" font-size="12" font-weight="600" text-anchor="middle">+${a}%</text>`;
+      s += `<rect x="${x + 54}" y="${base - b * scale}" width="46" height="${b * scale}" rx="4" fill="rgba(12,13,16,.25)"/><text x="${x + 77}" y="${base - b * scale - 7}" font-size="12" text-anchor="middle" fill="rgba(12,13,16,.6)">+${b}%</text>`;
+    }
+    s += `<text x="${x + 50}" y="${base + 22}" font-size="12" font-weight="600" text-anchor="middle">${label}</text>`;
+  });
+  document.getElementById('bt').innerHTML = s;
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+data/
+backend/.venv/
+backend/.env
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+frontend/node_modules/
+frontend/.svelte-kit/

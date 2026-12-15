@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History · Leader Analyst (mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .filters { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .input { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--muted); }
+  .input.wide { width: 240px; }
+  .input b { color: var(--ink); font-weight: 560; }
+  .summary { display: flex; gap: 8px; margin-left: auto; font-size: 13px; color: var(--muted); }
+  .summary b { color: var(--ink); }
+  .match { font-size: 12px; }
+  .match.no { color: var(--amber); }
+  .match.yes { color: var(--up); }
+  .pending { color: var(--faint); }
+  .daterow td { background: var(--surface-alt); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 7px 16px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>Leader Analyst</div>
+  <nav class="nav"><a>Tonight</a><a class="on">History</a><a>Eval</a></nav>
+  <div class="right"><span class="dot-ok">Sources OK</span><span class="sample">Sample data</span></div>
+</header>
+
+<main class="page">
+  <div class="header-row">
+    <div>
+      <div class="eyebrow">History</div>
+      <h1>Saved briefs</h1>
+      <div class="sub">Every reviewed brief, with the theme you confirmed and what the stock did next.</div>
+    </div>
+    <button class="btn">Export CSV</button>
+  </div>
+
+  <div class="filters">
+    <span class="input wide">⌕ Ticker or text…</span>
+    <span class="input">Theme <b>All</b> ▾</span>
+    <span class="input">Status <b>Approved, Edited</b> ▾</span>
+    <span class="input">Range <b>Last 30 days</b> ▾</span>
+    <div class="summary num"><span><b>38</b> briefs</span>·<span><b>27</b> approved</span>·<span><b>6</b> edited</span>·<span><b>3</b> rejected</span>·<span><b>2</b> data cards</span></div>
+  </div>
+
+  <section class="card">
+    <table class="num">
+      <thead>
+        <tr><th>Ticker</th><th>Final theme</th><th>Theme call</th><th class="r">Move</th><th class="r">+5D</th><th class="r">+20D</th><th class="r">Review time</th><th>Status</th><th class="r"></th></tr>
+      </thead>
+      <tbody>
+        <tr class="daterow"><td colspan="9">Fri 11 Dec 2026</td></tr>
+        <tr><td><span class="tk">NVDA</span> <span class="co">NVIDIA</span></td><td>Semiconductors</td><td class="match yes">✓ agreed</td><td class="r up">+4.0%</td><td class="r muted">pending</td><td class="r pending">—</td><td class="r">1m 12s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">CCJ</span> <span class="co">Cameco</span></td><td>Nuclear &amp; uranium</td><td class="match yes">✓ agreed</td><td class="r up">+5.2%</td><td class="r muted">pending</td><td class="r pending">—</td><td class="r">2m 05s</td><td><span class="chip edited">Edited</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">MU</span> <span class="co">Micron Technology</span></td><td>Semiconductors</td><td class="match no">changed from AI infrastructure</td><td class="r up">+6.7%</td><td class="r muted">pending</td><td class="r pending">—</td><td class="r">1m 48s</td><td><span class="chip edited">Edited</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr class="daterow"><td colspan="9">Fri 4 Dec 2026</td></tr>
+        <tr><td><span class="tk">CRDO</span> <span class="co">Credo Technology</span></td><td>AI infrastructure</td><td class="match yes">✓ agreed</td><td class="r up">+9.9%</td><td class="r up">+7.2%</td><td class="r pending">—</td><td class="r">1m 31s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">AEM</span> <span class="co">Agnico Eagle Mines</span></td><td>Gold miners</td><td class="match yes">✓ agreed</td><td class="r up">+3.4%</td><td class="r down">−1.9%</td><td class="r pending">—</td><td class="r">0m 54s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">HOOD</span> <span class="co">Robinhood Markets</span></td><td>Fintech</td><td class="match yes">✓ agreed</td><td class="r up">+7.5%</td><td class="r up">+3.3%</td><td class="r pending">—</td><td class="r">1m 20s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr class="daterow"><td colspan="9">Fri 13 Nov 2026</td></tr>
+        <tr><td><span class="tk">VRT</span> <span class="co">Vertiv Holdings</span></td><td>AI infrastructure</td><td class="match yes">✓ agreed</td><td class="r up">+5.8%</td><td class="r up">+4.1%</td><td class="r up">+11.6%</td><td class="r">1m 02s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">RKLB</span> <span class="co">Rocket Lab</span></td><td>Space &amp; defense</td><td class="match yes">✓ agreed</td><td class="r up">+10.4%</td><td class="r up">+6.0%</td><td class="r up">+18.3%</td><td class="r">1m 37s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">LLY</span> <span class="co">Eli Lilly</span></td><td>Biotech &amp; pharma</td><td class="match no">changed from Healthcare</td><td class="r up">+3.1%</td><td class="r down">−2.4%</td><td class="r up">+1.2%</td><td class="r">2m 40s</td><td><span class="chip edited">Edited</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><span class="tk">CLS</span> <span class="co">Celestica</span></td><td>AI infrastructure</td><td class="match yes">✓ agreed</td><td class="r up">+8.2%</td><td class="r down">−4.8%</td><td class="r down">−6.1%</td><td class="r">1m 15s</td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <p class="disclaimer" style="margin-top:14px">Forward returns are close to close from the brief date, from our own price cache. For research only. Not investment advice.</p>
+</main>
+</body>
+</html>

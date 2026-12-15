@@ -1,0 +1,79 @@
+# Fixed v1 theme list. The trader maintains it; the model may only pick from these names.
+# etfs are proxies used for theme strength (yfinance). examples guide the model, they are not rules.
+themes:
+  - name: Semiconductors
+    definition: Chip designers, foundries, equipment and memory makers.
+    etfs: [SMH, SOXX]
+    examples: [NVDA, AMD, AVGO, MU, LRCX]
+  - name: AI infrastructure
+    definition: Data-center compute, networking, optics, servers and cooling built for AI workloads.
+    etfs: [AIQ, DTCR]
+    examples: [VRT, ANET, CRDO, ALAB, CLS, SMCI]
+  - name: Software & cloud
+    definition: Application and infrastructure software, SaaS and cloud platforms.
+    etfs: [IGV, WCLD]
+    examples: [CRM, NOW, SNOW, DDOG, PLTR]
+  - name: Cybersecurity
+    definition: Security software and services.
+    etfs: [CIBR, HACK]
+    examples: [CRWD, PANW, ZS, NET]
+  - name: Aerospace & defense
+    definition: Defense contractors, military suppliers and commercial aerospace.
+    etfs: [ITA, XAR]
+    examples: [LMT, RTX, GE, HWM, AXON]
+  - name: Space
+    definition: Launch, satellites and space infrastructure.
+    etfs: [UFO, ARKX]
+    examples: [RKLB, ASTS, LUNR]
+  - name: Nuclear & uranium
+    definition: Uranium miners, fuel cycle and nuclear power developers.
+    etfs: [URA, NLR]
+    examples: [CCJ, OKLO, SMR, LEU]
+  - name: Power & grid
+    definition: Utilities, power generation and grid equipment serving rising electricity demand.
+    etfs: [GRID, XLU]
+    examples: [CEG, VST, GEV, ETN, PWR]
+  - name: Clean energy & solar
+    definition: Solar, wind, storage and other renewable energy.
+    etfs: [ICLN, TAN]
+    examples: [FSLR, ENPH, NXT]
+  - name: Gold & silver miners
+    definition: Precious-metal miners and royalty companies.
+    etfs: [GDX, SIL]
+    examples: [AEM, NEM, WPM, PAAS]
+  - name: Biotech
+    definition: Clinical- and commercial-stage biotechnology.
+    etfs: [XBI, IBB]
+    examples: [VRTX, ALNY, INSM]
+  - name: Pharma & healthcare
+    definition: Large pharmaceutical companies and drug makers.
+    etfs: [PPH, XLV]
+    examples: [LLY, NVO, MRK, ABBV]
+  - name: Fintech & crypto
+    definition: Digital payments, online brokers, neobanks and crypto-linked companies.
+    etfs: [ARKF, BLOK]
+    examples: [HOOD, SOFI, COIN, AFRM]
+  - name: Banks & financials
+    definition: Banks, insurers, asset managers and exchanges.
+    etfs: [KBE, XLF]
+    examples: [JPM, GS, MS, ICE]
+  - name: Oil & gas
+    definition: Exploration, production, services and refining.
+    etfs: [XLE, XOP]
+    examples: [XOM, CVX, OXY, SLB]
+  - name: Homebuilders & housing
+    definition: Homebuilders, building products and housing-linked names.
+    etfs: [XHB, ITB]
+    examples: [DHI, LEN, BLDR]
+  - name: Consumer & retail
+    definition: Retailers, restaurants, travel and consumer brands.
+    etfs: [XRT, XLY]
+    examples: [AMZN, COST, CMG, BKNG]
+  - name: Quantum computing
+    definition: Quantum hardware and software companies.
+    etfs: [QTUM]
+    examples: [IONQ, RGTI, QBTS]
+  - name: Robotics & automation
+    definition: Industrial automation, robotics and autonomy.
+    etfs: [BOTZ, ROBO]
+    examples: [ISRG, ROK, SYM]

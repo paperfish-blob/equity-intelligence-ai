@@ -1,0 +1,34 @@
+# AI Leader Analyst — run settings. All values marked (guess) in the spec are reset after week 1.
+
+# Candidate screens (data/screener.py). Each preset is limited to the top-N industries by 1-week performance.
+presets: [new_highs, top_gainers]
+top_industries: 10
+# Finviz filter codes applied to every preset: stocks only, avg volume > 500K, price > $5.
+base_filters: [ind_stocksonly, sh_avgvol_o500, sh_price_o5]
+screen_limit: 100        # rows read per preset before the industry filter
+cap: 10                  # briefs per night (guess)
+
+# Evidence
+news_per_ticker: 8
+news_lookback_days: 7    # calendar days of headlines gathered
+freshness_trading_days: 5  # a headline older than this can't be a catalyst (guess)
+
+# Guardrails
+fallback_max_failed_claims: 2   # more failed claims than this -> data card
+light_edit_chars: 80            # an edit this small still counts as "light"
+
+# Claude
+models:
+  draft: claude-opus-5-5
+  judge: claude-haiku-5-5
+draft_effort: medium
+prompt_version: p-01
+concurrency: 3
+
+# Eval gates (spec §4)
+gates:
+  numeric_match: 0.98
+  citation_coverage: 1.0
+  catalyst_grounding: 0.95
+  advice_leaks: 0
+  fallback_rate: 0.20

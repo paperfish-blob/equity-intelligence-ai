@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tonight · Leader Analyst (mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .runlog { display: flex; gap: 22px; padding: 12px 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--surface-alt); border-radius: 0 0 var(--radius) var(--radius); }
+  .runlog b { color: var(--ink); font-weight: 600; }
+  .claims { display: inline-flex; align-items: center; gap: 8px; }
+  .mini { width: 46px; height: 5px; border-radius: 3px; background: var(--surface-alt); overflow: hidden; }
+  .mini i { display: block; height: 100%; background: var(--up); }
+  .mini.warn i { background: var(--amber); }
+  .theme-sub { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark"></span>Leader Analyst</div>
+  <nav class="nav"><a class="on">Tonight</a><a>History</a><a>Eval</a></nav>
+  <div class="right"><span class="dot-ok">Sources OK</span><span class="sample">Sample data</span></div>
+</header>
+
+<main class="page">
+  <div class="header-row">
+    <div>
+      <div class="eyebrow">Tonight</div>
+      <h1>Monday 14 Dec 2026</h1>
+      <div class="sub">Run #42 · started 16:30 ET · finished 16:41 ET · presets: New highs + Top gainers</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn">Run log</button>
+      <button class="btn primary">↻ Run now</button>
+    </div>
+  </div>
+
+  <section class="tiles">
+    <div class="card tile"><div class="eyebrow">Above 50-day avg</div><div class="v num">58%</div><div class="h">of US stocks · Finviz count <span class="src">mkt:sma50</span></div></div>
+    <div class="card tile"><div class="eyebrow">Above 200-day avg</div><div class="v num">61%</div><div class="h">of US stocks · Finviz count <span class="src">mkt:sma200</span></div></div>
+    <div class="card tile"><div class="eyebrow">New highs / lows</div><div class="v num">212 <span class="muted" style="font-weight:500">/ 38</span></div><div class="h">52-week, net +174 <span class="src">mkt:nhnl</span></div></div>
+    <div class="card tile"><div class="eyebrow">Reviewed</div><div class="v num">6 <span class="muted" style="font-weight:500">of 10</span></div><div class="bar"><i style="width:60%"></i></div><div class="h" style="margin-top:8px">14m 20s spent tonight · target ≤ 30m</div></div>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:190px">Ticker</th>
+          <th class="r">Move</th>
+          <th class="r">Vol ×</th>
+          <th>Preset</th>
+          <th>Suggested theme</th>
+          <th>Verified claims</th>
+          <th>Status</th>
+          <th class="r"></th>
+        </tr>
+      </thead>
+      <tbody class="num">
+        <tr><td><div class="tk">NVDA</div><div class="co">NVIDIA</div></td><td class="r up">+6.2%</td><td class="r">2.4×</td><td><span class="tag">New high</span></td><td>Semiconductors<div class="theme-sub">trader kept</div></td><td><span class="claims"><span class="mini"><i style="width:100%"></i></span>9 / 9</span></td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><div class="tk">CRDO</div><div class="co">Credo Technology</div></td><td class="r up">+11.8%</td><td class="r">3.9×</td><td><span class="tag">Top gainer</span></td><td>AI infrastructure<div class="theme-sub">trader kept</div></td><td><span class="claims"><span class="mini"><i style="width:88%"></i></span>7 / 8</span></td><td><span class="chip edited">Edited</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr class="hl"><td><div class="tk">RKLB</div><div class="co">Rocket Lab</div></td><td class="r up">+8.4%</td><td class="r">2.1×</td><td><span class="tag">Top gainer</span></td><td>Space &amp; defense</td><td><span class="claims"><span class="mini"><i style="width:86%"></i></span>6 / 7</span></td><td><span class="chip pending">Pending</span></td><td class="r"><a class="link">Review →</a></td></tr>
+        <tr><td><div class="tk">CCJ</div><div class="co">Cameco</div></td><td class="r up">+4.1%</td><td class="r">1.6×</td><td><span class="tag">New high</span></td><td>Nuclear &amp; uranium</td><td><span class="claims"><span class="mini warn"><i style="width:71%"></i></span>5 / 7</span></td><td><span class="chip pending">Pending</span></td><td class="r"><a class="link">Review →</a></td></tr>
+        <tr><td><div class="tk">HIMS</div><div class="co">Hims &amp; Hers Health</div></td><td class="r up">+9.3%</td><td class="r">4.2×</td><td><span class="tag">Top gainer</span></td><td class="muted">—</td><td class="muted">3 / 6 · fell back</td><td><span class="chip fallback">Data card</span></td><td class="r"><a class="link">Review →</a></td></tr>
+        <tr><td><div class="tk">ALAB</div><div class="co">Astera Labs</div></td><td class="r up">+7.0%</td><td class="r">2.7×</td><td><span class="tag">New high</span></td><td>AI infrastructure</td><td class="muted">News source down</td><td><span class="chip missing">News missing</span></td><td class="r"><a class="link">Review →</a></td></tr>
+        <tr><td><div class="tk">VRT</div><div class="co">Vertiv Holdings</div></td><td class="r up">+5.4%</td><td class="r">1.9×</td><td><span class="tag">New high</span></td><td>AI infrastructure<div class="theme-sub">trader kept</div></td><td><span class="claims"><span class="mini"><i style="width:100%"></i></span>8 / 8</span></td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><div class="tk">AEM</div><div class="co">Agnico Eagle Mines</div></td><td class="r up">+3.6%</td><td class="r">1.4×</td><td><span class="tag">New high</span></td><td>Gold miners<div class="theme-sub">trader kept</div></td><td><span class="claims"><span class="mini"><i style="width:100%"></i></span>6 / 6</span></td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><div class="tk">LLY</div><div class="co">Eli Lilly</div></td><td class="r up">+3.2%</td><td class="r">1.8×</td><td><span class="tag">New high</span></td><td>Biotech &amp; pharma<div class="theme-sub">changed from Healthcare</div></td><td><span class="claims"><span class="mini"><i style="width:100%"></i></span>7 / 7</span></td><td><span class="chip approved">Approved</span></td><td class="r"><a class="link">Open</a></td></tr>
+        <tr><td><div class="tk">SOFI</div><div class="co">SoFi Technologies</div></td><td class="r up">+6.9%</td><td class="r">2.2×</td><td><span class="tag">Top gainer</span></td><td>Fintech</td><td><span class="claims"><span class="mini warn"><i style="width:67%"></i></span>4 / 6</span></td><td><span class="chip rejected">Rejected</span></td><td class="r"><a class="link">Open</a></td></tr>
+      </tbody>
+    </table>
+    <div class="runlog num">
+      <span>Select <b>10</b> of 87 screened</span>
+      <span>Gather <b>10</b> · 1 source missing</span>
+      <span>Draft <b>9</b></span>
+      <span>Verify <b>64 / 71</b> claims</span>
+      <span>Fallback <b>1</b></span>
+      <span>Advice filter <b>1</b> claim blocked</span>
+      <span style="margin-left:auto">For research only. Not investment advice.</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

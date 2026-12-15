@@ -1,0 +1,157 @@
+// Shapes returned by the backend (backend/app/models.py and routers).
+
+export type Section = 'move' | 'catalyst' | 'fundamentals' | 'theme' | 'risk';
+export type BriefMode = 'narrative' | 'data_card';
+export type BriefStatus = 'pending_review' | 'approved' | 'edited' | 'rejected';
+export type EvidenceKind = 'price' | 'fundamental' | 'earnings' | 'news' | 'market' | 'theme' | 'missing';
+
+export interface Evidence {
+	source_id: string;
+	ticker: string | null;
+	kind: EvidenceKind;
+	field: string;
+	value: number | string | null;
+	display: string;
+	url: string | null;
+	source_name: string;
+	fetched_at: string;
+	published_at: string | null;
+}
+
+export interface ClaimValue { source_id: string; value: number }
+
+export interface Claim {
+	id: string;
+	section: Section;
+	text: string;
+	source_ids: string[];
+	values: ClaimValue[];
+	status: 'verified' | 'unverified';
+	fail_reasons: string[];
+	fail_kind: 'source' | 'number' | 'date' | 'catalyst' | 'advice' | 'theme' | null;
+	checks: { values_total: number; values_ok: number; numbers_total: number; numbers_ok: number };
+	judge_quote: string | null;
+	edited: boolean;
+}
+
+export interface Brief {
+	id: number;
+	run_id: number;
+	ticker: string;
+	company: string;
+	date: string;
+	mode: BriefMode;
+	status: BriefStatus;
+	claims: Claim[];
+	theme_suggested: string | null;
+	theme_final: string | null;
+	fallback_reasons: string[];
+	missing_sources: string[];
+	footer?: string;
+	prompt_version: string;
+	model: string | null;
+	presets: string[];
+	change_pct: number | null;
+	created_at: string | null;
+	updated_at: string | null;
+}
+
+export interface TonightBrief extends Brief { facts: Record<string, string> }
+
+export interface RunSummary {
+	id: number;
+	date: string;
+	status: 'running' | 'done' | 'failed';
+	started_at: string;
+	finished_at: string | null;
+	presets: string[];
+	n_candidates: number;
+	n_briefs: number;
+	n_data_cards: number;
+	error: string | null;
+	log: string[];
+}
+
+export interface Tonight {
+	run: RunSummary | null;
+	briefs: TonightBrief[];
+	market: Evidence[];
+	reviewed: number;
+	review_seconds: number;
+}
+
+export interface BriefDetail {
+	brief: Brief;
+	evidence: Evidence[];
+	run_briefs: { id: number; ticker: string; status: BriefStatus; mode: BriefMode }[];
+	news_age: Record<string, number>;
+	freshness_days: number;
+}
+
+export interface Theme { name: string; definition: string; etfs: string[] }
+
+export interface PriceSeries {
+	ticker: string;
+	url: string;
+	dates: string[];
+	close: (number | null)[];
+	sma50: (number | null)[];
+	sma200: (number | null)[];
+	volume: number[];
+}
+
+export interface ReviewRequest {
+	action: 'approve' | 'edit' | 'reject';
+	theme_final?: string | null;
+	edits?: { id: string; text: string }[];
+	removed_claim_ids?: string[];
+	seconds_open: number;
+	note?: string | null;
+}
+
+export interface Metric {
+	type: string;
+	metric: string;
+	target: string;
+	actual: number | null;
+	unit: 'min' | 'ratio' | 'count';
+	met: boolean;
+}
+
+export interface Metrics { window_days: number; since: string; briefs: number; nights: number; metrics: Metric[] }
+
+export interface GoldenScores {
+	set: string;
+	items: number;
+	numeric_match: number | null;
+	citation_coverage: number | null;
+	catalyst_grounding: number | null;
+	advice_leaks: number;
+	fallback_rate: number;
+	gates: Record<string, boolean>;
+	passed: boolean;
+}
+
+export type HorizonStats = Record<string, { mean: number | null; n: number }>;
+
+export interface Backtest {
+	horizons: number[];
+	tagged: HorizonStats;
+	equal_weight: HorizonStats;
+	by_theme: Record<string, HorizonStats>;
+	n: number;
+}
+
+export interface EvalRun<S = GoldenScores | Backtest> {
+	id: number;
+	kind: 'golden' | 'backtest';
+	label: string;
+	prompt_version: string;
+	model: string;
+	scores: S;
+	created_at: string;
+}
+
+export interface GoldenStatus { set: string; items: number; running: boolean; llm: boolean }
+
+export type Forward = Record<string, Record<string, number | null>>;

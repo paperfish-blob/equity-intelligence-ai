@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Nightly run. launchd uses the Mac's local time, so this fires at 05:45 local every day; the
+  CLI's scheduled mode skips non-sessions and sessions that already have a run, so the time only
+  needs to fall after the 16:15 ET close buffer (05:45 SGT = 16:45 EST / 17:45 EDT).
+  Install:  cp ops/com.leader-analyst.nightly.plist ~/Library/LaunchAgents/ &&
+            launchctl load ~/Library/LaunchAgents/com.leader-analyst.nightly.plist
+  Edit the two paths below if the project moves.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.leader-analyst.nightly</string>
+  <key>WorkingDirectory</key><string>/Users/samthye/Documents/VibeCode/equity-intelligence-ai/backend</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/samthye/Documents/VibeCode/equity-intelligence-ai/backend/.venv/bin/python</string>
+    <string>-m</string><string>app.cli</string><string>run</string><string>--scheduled</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>45</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/leader-analyst.log</string>
+  <key>StandardErrorPath</key><string>/tmp/leader-analyst.log</string>
+</dict>
+</plist>
