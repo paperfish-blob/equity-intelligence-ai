@@ -1,5 +1,5 @@
 import type {
-	Backtest, Brief, BriefDetail, EvalRun, Forward, GoldenScores, GoldenStatus, Metrics, PriceSeries,
+	Backtest, Brief, BriefDetail, EvalRun, Forward, GoldenScores, GoldenStatus, Health, Metrics, PriceSeries,
 	ReviewRequest, RunSummary, Theme, Tonight
 } from './types.ts';
 
@@ -42,7 +42,7 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 }
 
 export const api = {
-	health: () => req<{ status: string; llm: boolean }>('GET', '/api/health'),
+	health: () => req<Health>('GET', '/api/health'),
 
 	tonight: (runId?: number) => req<Tonight>('GET', `/api/tonight${qs({ run_id: runId })}`),
 	runs: (limit = 30) => req<RunSummary[]>('GET', `/api/runs${qs({ limit })}`),

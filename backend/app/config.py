@@ -5,6 +5,7 @@ import os
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel
@@ -33,6 +34,14 @@ class Models(BaseModel):
     judge: str = "claude-haiku-5-5"
 
 
+class GroqSettings(BaseModel):
+    draft: str = "openai/gpt-oss-120b"
+    judge: str = "openai/gpt-oss-20b"
+    draft_effort: str = "medium"
+    draft_max_tokens: int = 3500
+    max_parallel: int = 1
+
+
 class Gates(BaseModel):
     numeric_match: float = 0.98
     citation_coverage: float = 1.0
@@ -52,11 +61,17 @@ class Settings(BaseModel):
     freshness_trading_days: int = 5
     fallback_max_failed_claims: int = 2
     light_edit_chars: int = 80
+    provider: Literal["claude", "groq"] = "groq"
     models: Models = Models()
     draft_effort: str = "medium"
+    groq: GroqSettings = GroqSettings()
     prompt_version: str = "p-01"
     concurrency: int = 3
     gates: Gates = Gates()
+
+    @property
+    def provider_name(self) -> str:
+        return self.provider.capitalize()
 
 
 @lru_cache

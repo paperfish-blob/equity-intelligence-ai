@@ -35,7 +35,7 @@ def cmd_run(args) -> int:
             return 0
     llm = None if args.no_llm else make_llm(s)
     if llm is None:
-        print("note: no Claude credentials (or --no-llm); every brief will be a data card", file=sys.stderr)
+        print(f"note: no {s.provider_name} credentials (or --no-llm); every brief will be a data card", file=sys.stderr)
     run_id = asyncio.run(run_nightly(llm=llm, tickers=tickers, session=session, settings=s))
     run = db.get_run(run_id)
     print("\n".join(run.log))
@@ -51,9 +51,11 @@ def cmd_golden(args) -> int:
         return 0
     from app.pipeline.run import make_llm
 
-    llm = make_llm(settings())
+    s = settings()
+    llm = make_llm(s)
     if llm is None:
-        print("golden run needs Claude credentials: ant auth login   # or set ANTHROPIC_API_KEY", file=sys.stderr)
+        fix = "set GROQ_API_KEY" if s.provider == "groq" else "ant auth login   # or set ANTHROPIC_API_KEY"
+        print(f"golden run needs {s.provider_name} credentials: {fix}", file=sys.stderr)
         return 2
     scores = asyncio.run(golden.run(args.set, llm, settings(), args.label))
     _print(scores)

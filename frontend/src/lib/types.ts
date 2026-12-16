@@ -152,6 +152,8 @@ export interface EvalRun<S = GoldenScores | Backtest> {
 	created_at: string;
 }
 
-export interface GoldenStatus { set: string; items: number; running: boolean; llm: boolean }
+export type Provider = 'claude' | 'groq';
+export interface Health { status: string; llm: boolean; provider: Provider }
+export interface GoldenStatus { set: string; items: number; running: boolean; llm: boolean; provider: Provider }
 
 export type Forward = Record<string, Record<string, number | null>>;

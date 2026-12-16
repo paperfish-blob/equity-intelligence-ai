@@ -1,16 +1,21 @@
-"""Claude calls: draft a brief, judge a catalyst, classify advice language.
+"""Model calls: draft a brief, judge a catalyst, classify advice language.
+
+`provider` in config/analyst.yaml picks the client: ClaudeLLM or GroqLLM.
 
 Everything goes through structured outputs, so the pipeline never parses free text.
 `LLM` is a protocol so tests and offline runs can swap in a fake.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Protocol, TypeVar
 
 import anthropic
-from pydantic import BaseModel
+import groq
+from pydantic import BaseModel, ValidationError
 
 from app.config import Settings
 
@@ -82,6 +87,14 @@ ADVICE_SYSTEM = (
 )
 
 
+def _judge_message(claim: str, headlines: list[str]) -> str:
+    return "Claim:\n" + claim + "\n\nHeadlines:\n" + "\n".join(f"- {h}" for h in headlines)
+
+
+def _advice_message(texts: list[str]) -> str:
+    return "\n".join(f"[{i}] {t}" for i, t in enumerate(texts))
+
+
 class ClaudeLLM:
     """Draft on the configured draft model (with server-side refusal fallback); judge and
     classify on the smaller judge model."""
@@ -138,9 +151,104 @@ class ClaudeLLM:
         return resp.parsed_output
 
     async def judge(self, claim: str, headlines: list[str]) -> JudgeResult:
-        user = "Claim:\n" + claim + "\n\nHeadlines:\n" + "\n".join(f"- {h}" for h in headlines)
-        return await self._small(JUDGE_SYSTEM, user, JudgeResult)
+        return await self._small(JUDGE_SYSTEM, _judge_message(claim, headlines), JudgeResult)
 
     async def advice(self, texts: list[str]) -> AdviceResult:
-        user = "\n".join(f"[{i}] {t}" for i, t in enumerate(texts))
-        return await self._small(ADVICE_SYSTEM, user, AdviceResult)
+        return await self._small(ADVICE_SYSTEM, _advice_message(texts), AdviceResult)
+
+
+# Groq guarantees schema-valid output (constrained decoding) only on these models. Any other model
+# gets best-effort mode, where a bad reply is caught by validation below.
+GROQ_STRICT_MODELS = frozenset({
+    "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "meta-models/muse-spark-open",
+})
+GROQ_SCHEMA_ATTEMPTS = 2
+
+
+def strict_schema(schema: type[BaseModel]) -> dict:
+    """JSON schema in the form Groq's strict mode needs: closed objects with every field required."""
+    def close(node):
+        if isinstance(node, dict):
+            if "properties" in node:
+                node["additionalProperties"] = False
+                node["required"] = list(node["properties"])
+            for v in node.values():
+                close(v)
+        elif isinstance(node, list):
+            for v in node:
+                close(v)
+        return node
+
+    return close(schema.model_json_schema())
+
+
+def _groq_error_code(exc: groq.APIError) -> str | None:
+    body = exc.body if isinstance(exc.body, dict) else {}
+    err = body.get("error", body)
+    return err.get("code") if isinstance(err, dict) else None
+
+
+class GroqLLM:
+    """The same three calls on Groq. Requests are capped at `max_parallel`, and the SDK waits out
+    429s, because Groq's base limits are low enough for a single night's run to hit them."""
+
+    def __init__(self, settings: Settings, client: groq.AsyncGroq | None = None):
+        self.cfg = settings.groq
+        self.client = client or groq.AsyncGroq(max_retries=6)
+        self.draft_model = self.cfg.draft
+        self.judge_model = self.cfg.judge
+        self.usage = Usage()
+        self._sem = asyncio.Semaphore(self.cfg.max_parallel)
+
+    async def _call(self, model: str, system: str, user: str, schema: type[T], *, effort: str, max_tokens: int) -> T:
+        kwargs = {}
+        if model.startswith("openai/gpt-oss"):
+            kwargs = {"reasoning_effort": effort, "include_reasoning": False}
+        problem = ""
+        for _ in range(GROQ_SCHEMA_ATTEMPTS):
+            try:
+                async with self._sem:
+                    resp = await self.client.chat.completions.create(
+                        model=model,
+                        max_completion_tokens=max_tokens,
+                        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        response_format={"type": "json_schema", "json_schema": {
+                            "name": schema.__name__, "strict": model in GROQ_STRICT_MODELS,
+                            "schema": strict_schema(schema)}},
+                        **kwargs,
+                    )
+            except groq.APIError as exc:
+                if _groq_error_code(exc) != "json_validate_failed":
+                    raise LLMError(f"{schema.__name__} call failed: {exc}") from exc
+                problem = "Groq rejected the model's JSON"
+                continue
+            self._add_usage(model, resp.usage)
+            choice = resp.choices[0]
+            if choice.finish_reason == "length":
+                raise LLMError("output truncated at max_completion_tokens")
+            try:
+                return schema.model_validate_json(choice.message.content or "")
+            except ValidationError as exc:
+                problem = f"{exc.error_count()} schema errors"
+        raise LLMError(f"no valid structured output after {GROQ_SCHEMA_ATTEMPTS} attempts ({problem})")
+
+    def _add_usage(self, model: str, u) -> None:
+        # Groq counts cached tokens inside prompt_tokens; Usage keeps them apart, as Claude reports them.
+        details = getattr(u, "prompt_tokens_details", None)
+        cached = getattr(details, "cached_tokens", 0) or 0
+        self.usage.add(model, SimpleNamespace(
+            input_tokens=(getattr(u, "prompt_tokens", 0) or 0) - cached,
+            output_tokens=getattr(u, "completion_tokens", 0), cache_read_input_tokens=cached))
+
+    async def draft(self, system: str, user: str, schema: type[T]) -> T:
+        return await self._call(self.draft_model, system, user, schema,
+                                effort=self.cfg.draft_effort, max_tokens=self.cfg.draft_max_tokens)
+
+    async def _small(self, system: str, user: str, schema: type[T]) -> T:
+        return await self._call(self.judge_model, system, user, schema, effort="low", max_tokens=2000)
+
+    async def judge(self, claim: str, headlines: list[str]) -> JudgeResult:
+        return await self._small(JUDGE_SYSTEM, _judge_message(claim, headlines), JudgeResult)
+
+    async def advice(self, texts: list[str]) -> AdviceResult:
+        return await self._small(ADVICE_SYSTEM, _advice_message(texts), AdviceResult)

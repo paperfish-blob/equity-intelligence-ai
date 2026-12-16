@@ -8,17 +8,27 @@ Nightly, cited, human-approved briefs on why leading US stocks moved. See
 ```bash
 cd equity-intelligence-ai/backend
 uv sync --python 3.12
-ant auth login            # or set ANTHROPIC_API_KEY in .env (see .env.example)
+cp .env.example .env      # then set GROQ_API_KEY in .env
 ```
 
-Without Claude credentials the pipeline still runs: every ticker becomes a data card.
+Without credentials for the selected provider the pipeline still runs: every ticker becomes a data card.
+
+### Model provider
+
+`provider` in `../config/analyst.yaml` is `groq` (the default) or `claude`. To use Claude, run
+`ant auth login` (or set `ANTHROPIC_API_KEY` in `.env`), set `provider: claude`, and restart the API.
+
+Groq's models and limits are in the `groq:` section of the same file. The defaults (one request at a
+time, small output cap) are sized for Groq's base limits; raise `max_parallel` and `draft_max_tokens`
+on a paid plan. Run the golden set on both providers to compare them: each eval run records the model
+it used.
 
 ## Run
 
 ```bash
 uv run python -m app.cli run                       # full run: presets -> top 10 by move
 uv run python -m app.cli run --tickers NVDA,PLTR   # chosen tickers
-uv run python -m app.cli run --no-llm              # data cards only, no Claude calls
+uv run python -m app.cli run --no-llm              # data cards only, no model calls
 uv run uvicorn app.main:app --port 8100            # API for the frontend
 ```
 
@@ -33,8 +43,8 @@ cut at the last completed session; the run log says so.
 | Select | `pipeline/select.py` | `new_highs` + `top_gainers` presets, limited to the top 10 industries by 1-week performance |
 | Gather | `pipeline/gather.py`, `data/*` | Finviz quote + statements, news (Finviz → Google News → Yahoo), yfinance prices; each fact is an evidence row with a URL. A failed source becomes a `missing:*` row |
 | Context | `data/breadth.py`, `data/theme_etfs.py` | Market breadth and theme ETF strength, shared by all tickers |
-| Draft | `pipeline/draft.py`, `llm.py` | `claude-opus-5-5`, structured output, cites `source_id`s only |
-| Verify | `pipeline/verify.py` | Source ids exist, numbers match evidence, no undeclared numbers or dates, catalysts cite fresh news (≤ 5 sessions) and pass a `claude-haiku-5-5` grounding judge |
+| Draft | `pipeline/draft.py`, `llm.py` | `openai/gpt-oss-120b` on Groq (or `claude-opus-5-5`), structured output, cites `source_id`s only |
+| Verify | `pipeline/verify.py` | Source ids exist, numbers match evidence, no undeclared numbers or dates, catalysts cite fresh news (≤ 5 sessions) and pass a grounding judge (`openai/gpt-oss-20b` on Groq, or `claude-haiku-5-5`) |
 | Guardrails | `pipeline/guardrails.py` | Banned-phrase regex + advice classifier; data card when > 2 claims fail, the move claim fails, or no catalyst is grounded |
 | Review | `review.py`, `routers/briefs.py` | approve / edit / reject; nothing ships without it |
 

@@ -45,7 +45,7 @@ async def forward(since: Optional[str] = None, limit: int = 500) -> dict:
 def golden_status(set_name: str = "v1") -> dict:
     task = _golden.get(set_name)
     return {"set": set_name, "items": len(db.get_golden_items(set_name)), "running": bool(task and not task.done()),
-            "llm": has_credentials()}
+            "llm": has_credentials(), "provider": settings().provider}
 
 
 @router.post("/eval/golden/build")
@@ -62,6 +62,6 @@ async def golden_run(set_name: str = "v1", label: str = "") -> dict:
         raise HTTPException(409, f"golden set '{set_name}' is empty; build it first")
     llm = make_llm(settings())
     if llm is None:
-        raise HTTPException(503, "no Claude credentials configured")
+        raise HTTPException(503, f"no {settings().provider_name} credentials configured")
     _golden[set_name] = asyncio.create_task(golden.run(set_name, llm, settings(), label))
     return {"set": set_name, "started": True}

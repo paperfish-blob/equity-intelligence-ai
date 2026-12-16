@@ -49,7 +49,7 @@ def test_no_llm_gives_data_cards():
     run_id = run(llm=None, tickers=["RKLB", "rklb", "NVDA"], src=fake_sources(quote_down={"NVDA"}))
     briefs = db.list_briefs(run_id=run_id)
     assert {b.ticker for b in briefs} == {"RKLB", "NVDA"}
-    assert all(b.mode == "data_card" and "no Claude credentials" in b.fallback_reasons[0] for b in briefs)
+    assert all(b.mode == "data_card" and "no Groq credentials" in b.fallback_reasons[0] for b in briefs)
     nvda = next(b for b in briefs if b.ticker == "NVDA")
     assert any(m.startswith("fundamentals unavailable") for m in nvda.missing_sources)
 

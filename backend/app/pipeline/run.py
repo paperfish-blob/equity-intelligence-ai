@@ -44,7 +44,7 @@ async def brief_for(
     theme: Optional[str] = None
     error: Optional[str] = None
     if llm is None:
-        error = "no Claude credentials configured"
+        error = f"no {settings.provider_name} credentials configured"
     else:
         try:
             names = tuple(theme_names())
@@ -121,23 +121,26 @@ async def run_nightly(
     return run_id
 
 
-def has_credentials() -> bool:
+def has_credentials(settings: Optional[Settings] = None) -> bool:
+    """Whether the configured provider has credentials. Claude's don't count when Groq is selected."""
     import os
 
+    if (settings or load_settings()).provider == "groq":
+        return bool(os.getenv("GROQ_API_KEY"))
     return bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN") or os.getenv("ANTHROPIC_PROFILE")
                 or _has_cli_profile())
 
 
 def make_llm(settings: Settings) -> Optional[LLM]:
-    """Claude client, or None when no credentials are available (briefs fall back to data cards)."""
+    """Client for the configured provider, or None without credentials (briefs fall back to data cards)."""
     try:
-        from app.llm import ClaudeLLM
+        from app.llm import ClaudeLLM, GroqLLM
 
-        if not has_credentials():
+        if not has_credentials(settings):
             return None
-        return ClaudeLLM(settings)
+        return GroqLLM(settings) if settings.provider == "groq" else ClaudeLLM(settings)
     except Exception as exc:                  # pragma: no cover - defensive
-        logger.warning("Claude client unavailable: %s", exc)
+        logger.warning("%s client unavailable: %s", settings.provider_name, exc)
         return None
 
 

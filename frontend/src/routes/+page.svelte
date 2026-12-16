@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api.ts';
-	import { claimCounts, etTime, pct, presetLabel, sessionDate, signClass } from '#lib/format.ts';
+	import { claimCounts, etTime, pct, presetLabel, providerName, sessionDate, signClass } from '#lib/format.ts';
 	import StatusChip from '#lib/components/StatusChip.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
-	import type { RunSummary, Tonight } from '#lib/types.ts';
+	import type { Provider, RunSummary, Tonight } from '#lib/types.ts';
 
 	let data = $state<Tonight | null>(null);
 	let error = $state<string | null>(null);
 	let live = $state<RunSummary | null>(null);   // a run in progress
 	let llm = $state(true);
+	let provider = $state<Provider>('claude');
 	let showLog = $state(false);
 	let tickers = $state('');
 
@@ -47,7 +48,7 @@
 
 	$effect(() => {
 		load();
-		api.health().then((h) => (llm = h.llm)).catch(() => {});
+		api.health().then((h) => { llm = h.llm; provider = h.provider; }).catch(() => {});
 		return () => clearTimeout(timer);
 	});
 
@@ -82,8 +83,8 @@
 	{#if error}<div class="notice err"><b>Error</b><span>{error}</span></div>{/if}
 	{#if !llm}
 		<div class="notice">
-			<b>Claude isn't configured.</b>
-			<span>Runs still gather data, but every ticker becomes a data card. Run <code>ant auth login</code> or set <code>ANTHROPIC_API_KEY</code> in <code>backend/.env</code>, then restart the API.</span>
+			<b>{providerName(provider)} isn't configured.</b>
+			<span>Runs still gather data, but every ticker becomes a data card. {#if provider === 'groq'}Set <code>GROQ_API_KEY</code>{:else}Run <code>ant auth login</code> or set <code>ANTHROPIC_API_KEY</code>{/if} in <code>backend/.env</code>, then restart the API.</span>
 		</div>
 	{/if}
 

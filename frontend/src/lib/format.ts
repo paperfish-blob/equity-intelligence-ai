@@ -1,4 +1,4 @@
-import type { Brief, Section } from './types.ts';
+import type { Brief, Provider, Section } from './types.ts';
 
 export const SECTIONS: { key: Section; label: string }[] = [
 	{ key: 'move', label: 'Move' },
@@ -81,3 +81,5 @@ export function typing(e: KeyboardEvent): boolean {
 	const t = e.target as HTMLElement | null;
 	return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 }
+
+export const providerName = (p: Provider) => (p === 'groq' ? 'Groq' : 'Claude');

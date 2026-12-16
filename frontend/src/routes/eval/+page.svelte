@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { api } from '#lib/api.ts';
-	import { pct } from '#lib/format.ts';
+	import { pct, providerName } from '#lib/format.ts';
 	import BacktestChart from '#lib/components/BacktestChart.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import type { Backtest, EvalRun, GoldenScores, GoldenStatus, Metric, Metrics } from '#lib/types.ts';
@@ -120,7 +120,7 @@
 				</button>
 			</div>
 			{#if golden && !golden.llm}
-				<div class="note">Running needs Claude credentials: <code>ant auth login</code> or <code>ANTHROPIC_API_KEY</code>.</div>
+				<div class="note">Running needs {providerName(golden.provider)} credentials: {#if golden.provider === 'groq'}<code>GROQ_API_KEY</code>{:else}<code>ant auth login</code> or <code>ANTHROPIC_API_KEY</code>{/if}.</div>
 			{/if}
 			{#if goldenRuns.length}
 				<table class="gs">

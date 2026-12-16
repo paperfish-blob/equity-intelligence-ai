@@ -17,11 +17,23 @@ freshness_trading_days: 5  # a headline older than this can't be a catalyst (gue
 fallback_max_failed_claims: 2   # more failed claims than this -> data card
 light_edit_chars: 80            # an edit this small still counts as "light"
 
-# Claude
+# Model provider: groq | claude. Restart the API after changing it.
+provider: groq
+
+# Claude (needs `ant auth login` or ANTHROPIC_API_KEY)
 models:
   draft: claude-opus-5-5
   judge: claude-haiku-5-5
 draft_effort: medium
+
+# Groq (needs GROQ_API_KEY)
+groq:
+  draft: openai/gpt-oss-120b
+  judge: openai/gpt-oss-20b
+  draft_effort: medium     # low | medium | high; reasoning counts toward draft_max_tokens
+  draft_max_tokens: 3500   # prompt is about 4K tokens, so this stays inside an 8K tokens-per-minute limit
+  max_parallel: 1          # raise on a paid plan
+
 prompt_version: p-01
 concurrency: 3
 

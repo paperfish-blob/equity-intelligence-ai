@@ -3,6 +3,8 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
+	import { providerName } from '#lib/format.ts';
+	import type { Provider } from '#lib/types.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -13,9 +15,9 @@
 		{ href: '/eval', label: 'Eval', match: (p: string) => p.startsWith('/eval') }
 	];
 
-	let health = $state<{ ok: boolean; llm: boolean } | null>(null);
+	let health = $state<{ ok: boolean; llm: boolean; provider: Provider } | null>(null);
 	$effect(() => {
-		api.health().then((h) => (health = { ok: h.status === 'ok', llm: h.llm })).catch(() => (health = { ok: false, llm: false }));
+		api.health().then((h) => (health = { ok: h.status === 'ok', llm: h.llm, provider: h.provider })).catch(() => (health = { ok: false, llm: false, provider: 'claude' }));
 	});
 </script>
 
@@ -34,8 +36,8 @@
 		{#if health}
 			<span class="dot" class:bad={!health.ok}>{health.ok ? 'API connected' : 'API offline'}</span>
 			{#if health.ok}
-				<span class="dot" class:warn={!health.llm} title={health.llm ? '' : 'Run `ant auth login` or set ANTHROPIC_API_KEY'}>
-					{health.llm ? 'Claude ready' : 'Claude not configured'}
+				<span class="dot" class:warn={!health.llm} title={health.llm ? '' : health.provider === 'groq' ? 'Set GROQ_API_KEY' : 'Run `ant auth login` or set ANTHROPIC_API_KEY'}>
+					{providerName(health.provider)} {health.llm ? 'ready' : 'not configured'}
 				</span>
 			{/if}
 		{/if}

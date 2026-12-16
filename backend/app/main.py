@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 
 from app import db  # noqa: E402
+from app.config import settings  # noqa: E402
 from app.routers import briefs, metrics, prices, runs  # noqa: E402
 from app.pipeline.run import has_credentials  # noqa: E402
 
@@ -40,4 +41,4 @@ app.include_router(prices.router)
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "llm": has_credentials()}
+    return {"status": "ok", "llm": has_credentials(), "provider": settings().provider}
