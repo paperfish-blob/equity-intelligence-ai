@@ -12,18 +12,33 @@ from app.llm import LLM, LLMError
 from app.models import Claim, Evidence
 from app.pipeline.verify import _fail, theme_claim_ok
 
-# Reported third-party actions are facts, not advice: "raised its price target",
-# "upgraded the shares to Buy". They are removed before the banned-phrase scan.
+_TRADE = r"(?:buy|buying|sell|selling)"
+_RATING = r"(?:strong buy|buy|sell|hold|outperform|overweight|underweight|neutral)"
+
+# Reported third-party actions are facts, not advice: "raised its price target", "upgraded the
+# shares to Buy", "an officer proposed selling 10,034 shares", "chips it is allowed to sell".
+# They are removed before the banned-phrase scan; the AI classifier still reads the full sentence.
 _REPORTED = re.compile(
     r"\b(?:raised|lifted|boosted|cut|lowered|trimmed|reiterated|set|initiated|kept)\s+(?:its|their|the|a)\s+"
     r"(?:\$?\d[\d.,]*\s+)?price target\b"
-    r"|\b(?:upgraded|downgraded|initiated|reiterated|rated|rates|rating)\b[^.;]{0,40}?"
-    r"\b(?:strong buy|buy|sell|hold|outperform|overweight|underweight|neutral)\b",
+    r"|\b(?:upgraded|downgraded|initiated|reiterated|rated|rates|rating)\b[^.;]{0,40}?\b" + _RATING + r"\b"
+    r"|\b(?:raised|lifted|cut|lowered|moved)\s+(?:[\w.&'-]+\s+){0,4}?to\s+(?:an?\s+)?" + _RATING + r"\b"
+    # an insider or holder trading
+    r"|\b(?:officer|executive|director|insider|chairman|founder|ceo|cfo|coo|evp|svp|president|holder|shareholder)s?\b"
+    r"[^.;,]{0,40}?\b" + _TRADE + r"\b"
+    r"|\b(?:propos|disclos|report|fil|complet)(?:e|es|ed|ing)\s+(?:to\s+)?" + _TRADE + r"\b"
+    # a company selling its products or buying a business
+    r"|\b(?:allowed|permitted|licensed|authori[sz]ed|approved|approval|cleared|agreed|agreement|deal|contract|licen[sc]e|"
+    r"began|begin|begins|started|stopped|halted|banned|barred|blocked)\s+(?:to\s+|from\s+)?" + _TRADE + r"\b",
     re.I)
+
+# Words that turn the same phrase into a suggestion: "investors should follow the director and buy".
+_SUGGESTS = re.compile(r"\b(?:should|could|may|might|must|consider|recommend\w*|suggest\w*|time to|worth|you|we|"
+                       r"investors?|traders?)\b", re.I)
 
 BANNED = re.compile(
     r"\b(?:"
-    r"buy(?:ing)?|sell(?!-?off|-side)(?:ing)?|short(?:ing)?(?![-\s]term|\s+(?:interest|float|squeeze|sellers?|position))|"
+    r"buy(?:ing)?|sell(?!-?off|-side)(?:ing)?|short(?:ing)?(?![-\s]term|\s+(?:interest|float|squeeze|sellers?|position|pressure|covering|history))|"
     r"go(?:ing)? long|accumulate|take profits?|trim(?:ming)? (?:the |a )?position|"
     r"entry (?:point|price|level)|exit (?:point|price|level)|price target|target price|"
     r"stop[- ]loss|stop level|position siz(?:e|ing)|"
@@ -36,7 +51,7 @@ BANNED = re.compile(
 
 
 def banned_phrases(text: str) -> list[str]:
-    cleaned = _REPORTED.sub(" ", text)
+    cleaned = " ".join(x if _SUGGESTS.search(x) else _REPORTED.sub(" ", x) for x in re.split(r"(?<=[.;!?])\s+", text))
     return sorted({m.group(0).lower() for m in BANNED.finditer(cleaned)})
 
 

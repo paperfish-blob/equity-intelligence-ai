@@ -53,6 +53,12 @@ class PackBuilder:
         self.add(f"missing:{source}", "missing", source, None, f"{source} unavailable: {reason}", "pipeline")
 
 
+def stale_prices(items: list[Evidence], session: date) -> Optional[str]:
+    """The date the price rows stop at, when that is before `session`; None when they are current."""
+    asof = next((str(e.value) for e in items if e.source_id == "px:asof" and e.value), None)
+    return asof if asof and asof < session.isoformat() else None
+
+
 # ── per-ticker ──────────────────────────────────────────────────────────────────
 
 def add_prices(b: PackBuilder, f: prices.PriceFacts, ticker: str) -> None:
@@ -155,7 +161,7 @@ def add_themes(b: PackBuilder, rows: list[ThemeStrength]) -> None:
         src = f"yfinance ({', '.join(r.etfs)})"
         if r.perf_5d is not None:
             b.add(f"{p}:5d", "theme", f"{r.theme.name} proxy ETFs, 5-day change", r.perf_5d, fmt_pct(r.perf_5d), src, url)
-            b.add(f"{p}:rank", "theme", f"{r.theme.name} rank by 5-day change", float(r.rank_5d), f"{r.rank_5d} of {r.of}", src, url)
+            b.add(f"{p}:rank", "theme", f"{r.theme.name} rank by 5-day change (1 = strongest theme)", float(r.rank_5d), f"{r.rank_5d} of {r.of}", src, url)
         if r.perf_1m is not None:
             b.add(f"{p}:1m", "theme", f"{r.theme.name} proxy ETFs, 1-month change", r.perf_1m, fmt_pct(r.perf_1m), src, url)
 

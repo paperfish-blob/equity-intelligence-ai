@@ -63,6 +63,12 @@ CREATE TABLE IF NOT EXISTS reviews (
   diff TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS block_flags (   -- "this block looks wrong"; a record only, it never unblocks
+  brief_id INTEGER NOT NULL REFERENCES briefs(id),
+  claim_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (brief_id, claim_id)
+);
 CREATE TABLE IF NOT EXISTS golden_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   set_name TEXT NOT NULL,
@@ -284,6 +290,21 @@ def list_reviews(since: Optional[str] = None) -> list[sqlite3.Row]:
         q, args = q + " WHERE b.date >= ?", [since]
     with connect() as c:
         return c.execute(q + " ORDER BY r.id", args).fetchall()
+
+
+def set_block_flag(brief_id: int, claim_id: str, on: bool) -> None:
+    with connect() as c:
+        if on:
+            c.execute("INSERT OR IGNORE INTO block_flags (brief_id, claim_id, created_at) VALUES (?, ?, ?)",
+                      (brief_id, claim_id, now_iso()))
+        else:
+            c.execute("DELETE FROM block_flags WHERE brief_id = ? AND claim_id = ?", (brief_id, claim_id))
+
+
+def get_block_flags(brief_id: int) -> list[str]:
+    with connect() as c:
+        rows = c.execute("SELECT claim_id FROM block_flags WHERE brief_id = ? ORDER BY claim_id", (brief_id,))
+        return [r["claim_id"] for r in rows.fetchall()]
 
 
 # ── eval ────────────────────────────────────────────────────────────────────────

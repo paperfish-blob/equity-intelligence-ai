@@ -60,15 +60,19 @@ export function quarterLabel(iso: string): string {
 	return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-export function statusChip(b: Pick<Brief, 'status' | 'mode' | 'missing_sources'>): { cls: string; label: string } {
+export function statusChip(b: Pick<Brief, 'status' | 'mode' | 'missing_sources' | 'claims'>): { cls: string; label: string } {
 	if (b.status === 'approved') return { cls: 'approved', label: b.mode === 'data_card' ? 'Card approved' : 'Approved' };
 	if (b.status === 'edited') return { cls: 'edited', label: 'Edited' };
 	if (b.status === 'rejected') return { cls: 'rejected', label: 'Rejected' };
 	if (b.missing_sources.length) {
 		const what = b.missing_sources[0].split(' unavailable')[0];
+		if (what === 'latest close') return { cls: 'missing', label: 'Waiting for close' };
 		return { cls: 'missing', label: `${what[0].toUpperCase()}${what.slice(1)} missing` };
 	}
-	if (b.mode === 'data_card') return { cls: 'fallback', label: 'Data card' };
+	if (b.mode === 'data_card') {
+		const n = b.claims.filter((c) => c.section === 'catalyst' && c.status === 'unverified').length;
+		return { cls: 'fallback', label: n ? `Data card · ${n} reason${n > 1 ? 's' : ''} blocked` : 'Data card' };
+	}
 	return { cls: 'pending', label: 'Pending review' };
 }
 

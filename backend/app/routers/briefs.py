@@ -6,7 +6,8 @@ from fastapi import APIRouter, HTTPException
 from app import db
 from app.config import NO_THEME, settings, themes
 from app.data import calendar
-from app.models import Brief, ReviewRequest
+from app.explain import explain_brief
+from app.models import Brief, FlagRequest, ReviewRequest
 from app.review import ReviewError, apply_review
 
 router = APIRouter(prefix="/api", tags=["briefs"])
@@ -37,7 +38,18 @@ def get_brief(brief_id: int) -> dict:
     news_age = {e.source_id: calendar.trading_days_old(date.fromisoformat(e.published_at[:10]), d)
                 for e in own if e.kind == "news" and e.published_at}
     return {"brief": b, "evidence": own + shared, "run_briefs": siblings, "news_age": news_age,
-            "freshness_days": settings().freshness_trading_days}
+            "freshness_days": settings().freshness_trading_days,
+            "explain": explain_brief(b, own, settings()), "flags": db.get_block_flags(brief_id)}
+
+
+@router.put("/briefs/{brief_id}/claims/{claim_id}/flag")
+def flag_block(brief_id: int, claim_id: str, req: FlagRequest) -> dict:
+    """Record that the trader thinks a block was wrong. The sentence stays blocked."""
+    b = db.get_brief(brief_id)
+    if b is None or not any(c.id == claim_id and c.status == "unverified" for c in b.claims):
+        raise HTTPException(404, f"no blocked sentence {claim_id} in brief {brief_id}")
+    db.set_block_flag(brief_id, claim_id, req.flagged)
+    return {"flags": db.get_block_flags(brief_id)}
 
 
 @router.post("/briefs/{brief_id}/review", response_model=Brief)

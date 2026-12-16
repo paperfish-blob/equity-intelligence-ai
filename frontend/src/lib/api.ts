@@ -12,7 +12,7 @@ export class ApiError extends Error {
 	}
 }
 
-async function req<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function req<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
 	let res: Response;
 	try {
 		res = await fetch(BASE + path, {
@@ -53,6 +53,8 @@ export const api = {
 		req<Brief[]>('GET', `/api/briefs${qs(f)}`),
 	brief: (id: number) => req<BriefDetail>('GET', `/api/briefs/${id}`),
 	review: (id: number, body: ReviewRequest) => req<Brief>('POST', `/api/briefs/${id}/review`, body),
+	flagBlock: (id: number, claimId: string, flagged: boolean) =>
+		req<{ flags: string[] }>('PUT', `/api/briefs/${id}/claims/${claimId}/flag`, { flagged }),
 	themes: () => req<Theme[]>('GET', '/api/themes'),
 	prices: (ticker: string, until?: string) => req<PriceSeries>('GET', `/api/prices/${ticker}${qs({ until })}`),
 	forward: (since?: string) => req<Forward>('GET', `/api/forward${qs({ since })}`),

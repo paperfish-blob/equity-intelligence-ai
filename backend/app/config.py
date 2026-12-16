@@ -65,7 +65,7 @@ class Settings(BaseModel):
     models: Models = Models()
     draft_effort: str = "medium"
     groq: GroqSettings = GroqSettings()
-    prompt_version: str = "p-01"
+    prompt_version: str = "p-02"
     concurrency: int = 3
     gates: Gates = Gates()
 

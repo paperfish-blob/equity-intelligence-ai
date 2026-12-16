@@ -38,28 +38,48 @@ The database and price cache are stored in `data/` and are not committed.
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) and Node.js.
+You need [uv](https://docs.astral.sh/uv/), Node.js and a [Groq API key](https://console.groq.com/keys).
 
-**Terminal 1: API on port 8100**
+### First-time setup
+
+From the top folder of the repo:
 
 ```bash
 cd backend
 uv sync --python 3.12
 cp .env.example .env        # then set GROQ_API_KEY in .env
+
+cd ../frontend
+npm install
+```
+
+### Run the app
+
+Use two terminals, both starting from the top folder of the repo.
+
+**Terminal 1: backend (port 8100)**
+
+```bash
+cd backend
 uv run uvicorn app.main:app --port 8100
 ```
 
-**Terminal 2: web app on port 5180**
+**Terminal 2: frontend (port 5180)**
 
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
 
-Open http://localhost:5180. The dev server forwards `/api` calls to port 8100.
+Open http://localhost:5180. The top bar should say "API connected" and "Groq ready". The dev server forwards `/api` calls to port 8100.
 
-To create some briefs, run the pipeline from `backend/`:
+Press `Ctrl+C` in each terminal to stop. Restart the backend after changing `backend/.env` or `config/analyst.yaml`.
+
+### Create briefs
+
+On the Tonight page, type tickers such as `NVDA, PLTR` and click **Run now**. Leave the box empty for a full run of the top 10 movers, which can take 10 minutes or more on Groq's base rate limits.
+
+Or run the pipeline from `backend/`:
 
 ```bash
 uv run python -m app.cli run --tickers NVDA,PLTR   # chosen tickers
@@ -67,9 +87,11 @@ uv run python -m app.cli run                       # full run: top 10 movers
 uv run python -m app.cli run --no-llm              # data cards only, no model calls
 ```
 
-You can also start a run from the app with **Run now**. Without model credentials the pipeline still runs, but every ticker becomes a data card.
+Without model credentials the pipeline still runs, but every ticker becomes a data card.
 
-To use Claude instead of Groq, run `ant auth login` (or set `ANTHROPIC_API_KEY` in `backend/.env`), set `provider: claude` in `config/analyst.yaml`, then restart the API.
+### Use Claude instead of Groq
+
+Run `ant auth login` (or set `ANTHROPIC_API_KEY` in `backend/.env`), set `provider: claude` in `config/analyst.yaml`, then restart the backend.
 
 ## Tests
 

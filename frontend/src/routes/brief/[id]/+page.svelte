@@ -3,11 +3,15 @@
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
 	import { SECTIONS, clock, pct, presetLabel, sessionDate, signClass, typing } from '#lib/format.ts';
+	import BlockedReasons from '#lib/components/BlockedReasons.svelte';
+	import ChecksCard from '#lib/components/ChecksCard.svelte';
 	import ClaimRow from '#lib/components/ClaimRow.svelte';
 	import DataCard from '#lib/components/DataCard.svelte';
 	import EvidenceList from '#lib/components/EvidenceList.svelte';
 	import FundamentalsTable from '#lib/components/FundamentalsTable.svelte';
+	import Headlines from '#lib/components/Headlines.svelte';
 	import PriceChart from '#lib/components/PriceChart.svelte';
+	import RulesPanel from '#lib/components/RulesPanel.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import SourcePanel from '#lib/components/SourcePanel.svelte';
 	import StatusChip from '#lib/components/StatusChip.svelte';
@@ -27,6 +31,7 @@
 	let texts = $state<Record<string, string>>({});
 	let removed = $state<Record<string, boolean>>({});
 	let theme = $state(NO_THEME);
+	let showRules = $state(false);
 
 	$effect(() => {
 		api.themes().then((t) => (themes = t)).catch(() => {});
@@ -40,6 +45,7 @@
 		active = null;
 		editing = false;
 		seconds = 0;
+		showRules = false;
 		api.brief(bid).then((r) => {
 			if (bid !== id) return;
 			d = r;
@@ -47,7 +53,7 @@
 			removed = Object.fromEntries(r.brief.claims.map((c) => [c.id, false]));
 			theme = r.brief.theme_final ?? r.brief.theme_suggested ?? NO_THEME;
 			const firstNews = r.brief.claims.find((c) => c.section === 'catalyst' && c.status === 'verified')?.source_ids[0];
-			active = firstNews ?? null;
+			active = r.brief.mode === 'narrative' ? firstNews ?? null : null;
 		}).catch((e) => (error = (e as Error).message));
 
 		// Time spent with the brief in view: the north-star metric.
@@ -56,6 +62,8 @@
 	});
 
 	const brief = $derived(d?.brief);
+	const why = $derived(new Map((d?.explain.blocked ?? []).map((b) => [b.claim_id, b])));
+	const oldPrices = $derived(d?.explain.prices_as_of ?? null);
 	const ev = $derived(new Map((d?.evidence ?? []).map((e) => [e.source_id, e])));
 	const pos = $derived(d ? d.run_briefs.findIndex((b) => b.id === id) : -1);
 	const claimsBy = $derived.by(() => {
@@ -75,6 +83,17 @@
 
 	function select(sid: string) {
 		active = active === sid ? null : sid;
+	}
+
+	async function flag(claimId: string, on: boolean) {
+		if (!d) return;
+		const bid = id;
+		try {
+			const r = await api.flagBlock(bid, claimId, on);
+			if (d && bid === id) d.flags = r.flags;
+		} catch (e) {
+			error = (e as Error).message;
+		}
 	}
 
 	function neighbour(step: 1 | -1, pendingOnly = false) {
@@ -118,10 +137,12 @@
 	}
 
 	function onkey(e: KeyboardEvent) {
-		if (!brief) return;
+		if (!brief || showRules) return;
 		if (editing && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit('edit'); return; }
 		if (editing && e.key === 'Escape') { cancelEdit(); return; }
 		if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+		// Enter on a focused button or link means that control, not "approve".
+		if (e.key === 'Enter' && (e.target as HTMLElement | null)?.closest('button, a')) return;
 		const k = e.key.toLowerCase();
 		if (e.key === 'Enter') { e.preventDefault(); submit(editing ? 'edit' : 'approve'); }
 		else if (k === 'e' && brief.mode === 'narrative') { e.preventDefault(); editing = true; }
@@ -153,18 +174,30 @@
 					<StatusChip {brief} />
 				</div>
 				<div class="sub">
-					{[brief.company, ev.get('fund:industry')?.display, ev.get('px:close') ? `close ${ev.get('px:close')?.display}` : null, sessionDate(brief.date)]
+					{[brief.company, ev.get('fund:industry')?.display, ev.get('px:close') ? `close ${ev.get('px:close')?.display}${oldPrices ? ` on ${sessionDate(oldPrices)}` : ''}` : null,
+						oldPrices ? null : sessionDate(brief.date)]
 						.filter(Boolean).join(' · ')}
 				</div>
 			</div>
-			<div class="timer" title="Time with this brief open">⏱ {clock(seconds)} open</div>
+			<div class="tools">
+				<button type="button" class="btn" onclick={() => (showRules = true)}>Blocking rules</button>
+				<div class="timer" title="Time with this brief open">⏱ {clock(seconds)} open</div>
+			</div>
 		</div>
 
+		{#if oldPrices}
+			<div class="notice">
+				<b>Prices are from {sessionDate(oldPrices)}.</b>
+				<span>The {sessionDate(brief.date)} close wasn't available for this run, so this isn't that day's move.</span>
+			</div>
+		{/if}
+
 		<div class="grid">
-			<div>
+			<div class:stack={brief.mode === 'data_card'}>
 				{#if brief.mode === 'data_card'}
-					<DataCard {brief} evidence={d!.evidence} newsAge={d!.news_age} freshDays={d!.freshness_days} {active} onselect={select} />
-					<p class="disclaimer foot">{brief.footer}</p>
+					<BlockedReasons {brief} explain={d!.explain} flags={d!.flags} {active} onselect={select} onflag={flag} />
+					<DataCard {brief} evidence={d!.evidence} {active} onselect={select} />
+					<p class="disclaimer">{brief.footer}</p>
 				{:else}
 					<div class="card brief">
 						{#each SECTIONS as s (s.key)}
@@ -175,7 +208,7 @@
 										<div class="themepick"><ThemeSelect {themes} bind:value={theme} suggested={brief.theme_suggested ?? NO_THEME} /></div>
 									{/if}
 									{#each claimsBy[s.key] ?? [] as c (c.id)}
-										<ClaimRow claim={c} {editing} bind:text={texts[c.id]} bind:removed={removed[c.id]} {active} onselect={select} big={s.key === 'move'} />
+										<ClaimRow claim={c} {editing} bind:text={texts[c.id]} bind:removed={removed[c.id]} {active} onselect={select} big={s.key === 'move'} why={why.get(c.id)} />
 									{/each}
 									{#if s.key === 'fundamentals'}
 										<FundamentalsTable evidence={d!.evidence} {active} onselect={select} />
@@ -186,7 +219,7 @@
 						<div class="meta">
 							<span class="disclaimer">{brief.footer}</span>
 							<span class="disclaimer">
-								{[`${counts.ok} of ${counts.total} claims verified`, counts.total - counts.ok ? `${counts.total - counts.ok} removed` : '',
+								{[`${counts.ok} of ${counts.total} claims verified`, counts.total - counts.ok ? `${counts.total - counts.ok} blocked` : '',
 									`prompt ${brief.prompt_version}`, brief.model ?? ''].filter(Boolean).join(' · ')}
 							</span>
 						</div>
@@ -195,10 +228,20 @@
 			</div>
 
 			<aside class="side">
-				<PriceChart ticker={brief.ticker} until={brief.date} />
-				<SourcePanel evidence={active ? ev.get(active) ?? null : null} claim={activeClaim}
-					age={active ? d!.news_age[active] ?? null : null} freshDays={d!.freshness_days} />
-				{#if brief.mode === 'narrative'}
+				{#snippet source()}
+					<SourcePanel evidence={active ? ev.get(active) ?? null : null} claim={activeClaim} why={activeClaim ? why.get(activeClaim.id) : undefined}
+						age={active ? d!.news_age[active] ?? null : null} freshDays={d!.freshness_days} />
+				{/snippet}
+				{#if brief.mode === 'data_card'}
+					{#if active}{@render source()}{/if}
+					<ChecksCard explain={d!.explain} total={brief.claims.length} onrules={() => (showRules = true)} />
+					{#key brief.id}
+						<Headlines {brief} evidence={d!.evidence} newsAge={d!.news_age} freshDays={d!.freshness_days} {active} onselect={select} />
+					{/key}
+					<PriceChart ticker={brief.ticker} until={brief.date} />
+				{:else}
+					<PriceChart ticker={brief.ticker} until={brief.date} />
+					{@render source()}
 					<EvidenceList items={cited} {active} onselect={select} />
 				{/if}
 			</aside>
@@ -207,6 +250,7 @@
 </main>
 
 {#if brief}
+	<RulesPanel bind:open={showRules} explain={d!.explain} freshDays={d!.freshness_days} />
 	<div class="actionbar">
 		{#if editing}
 			<button class="btn" onclick={cancelEdit} disabled={busy}>Cancel <span class="kbd">Esc</span></button>
@@ -234,6 +278,8 @@
 	.crumbs a:hover { color: var(--ink); }
 	.title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 	.big-move { font-size: 22px; font-weight: 650; }
+	.header-row { flex-wrap: wrap; }
+	.tools { display: flex; align-items: center; gap: 10px; }
 	.timer { font: 13px var(--mono); color: var(--muted); padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; align-items: start; }
 	.grid > div { min-width: 0; }
@@ -243,7 +289,7 @@
 	.themepick { margin-bottom: 10px; }
 	.meta { display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; }
 	.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-	.foot { margin-top: 14px; }
+	.stack { display: flex; flex-direction: column; gap: 20px; }
 	.s { font-size: 12px; }
 	@media (max-width: 1100px) {
 		.grid { grid-template-columns: 1fr; }

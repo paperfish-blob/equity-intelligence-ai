@@ -31,6 +31,8 @@ Citations and numbers — these are checked by code, and failing claims are dele
 - Every number you write in a claim must come from a cited row: copy its display text exactly (same rounding, \
 same unit) and add {{source_id, value}} to the claim's values, with value copied exactly from the table's value \
 column. Never calculate, convert, add or round numbers yourself.
+- Exception: a catalyst claim may repeat a number from the headline it cites. Copy it exactly as the headline \
+writes it and do not add it to values.
 - Dates you write must be dates shown in cited rows.
 - Rows marked n/m have no usable number: do not write a number for them.
 - If a missing:* row exists, mention that source as unavailable in a risk claim instead of filling the gap.

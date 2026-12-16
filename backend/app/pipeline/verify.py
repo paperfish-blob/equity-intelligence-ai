@@ -29,12 +29,12 @@ from app.models import Claim, ClaimChecks, ClaimValue, DraftClaim, Evidence
 logger = logging.getLogger(__name__)
 ET = ZoneInfo("America/New_York")
 
-_MULT = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12, "thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+_MULT = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12, "mn": 1e6, "bn": 1e9, "thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 
 _NUM = re.compile(
     r"(?<![\w.])(?P<dollar>-?\$)?(?P<sign>[-+−])?(?P<dollar2>\$)?"
     r"(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
-    r"(?:\s?(?P<suffix>[KMBT](?![A-Za-z])|thousand|million|billion|trillion))?"
+    r"(?:\s?(?P<suffix>(?:[KMBT]|[mb]n)(?![A-Za-z])|(?i:thousand|million|billion|trillion)))?"
     r"(?P<unit>\s?%|\s?percent|×|x(?![A-Za-z]))?",
 )
 
@@ -44,6 +44,7 @@ class NumToken:
     text: str
     value: float
     tol: float
+    unit: str = ""       # "$", "%", "×" or "" — a headline's $86 does not support 86%
 
 
 def number_tokens(text: str) -> list[NumToken]:
@@ -60,7 +61,8 @@ def number_tokens(text: str) -> list[NumToken]:
         val = float(whole + (dec or "")) * mult
         if (m.group("sign") in ("-", "−")) or (m.group("dollar") or "").startswith("-"):
             val = -val
-        out.append(NumToken(m.group(0).strip(), val, 0.5 * 10 ** -decimals * mult + 1e-9))
+        kind = "$" if dollar else "" if not unit else "×" if unit in ("×", "x") else "%"
+        out.append(NumToken(m.group(0).strip(), val, 0.5 * 10 ** -decimals * mult + 1e-9, kind))
     return out
 
 
@@ -128,9 +130,13 @@ def _fail(c: Claim, kind: str, reason: str) -> None:
     c.fail_kind = c.fail_kind or kind  # type: ignore[assignment]
 
 
+# Some models write narrow spaces and non-breaking hyphens, which would slip past the patterns above.
+_TYPOGRAPHY = str.maketrans({"\u202f": " ", "\u00a0": " ", "\u2009": " ", "\u2010": "-", "\u2011": "-"})
+
+
 def check_claim(dc: DraftClaim, cid: str, by_id: dict[str, Evidence], session: date) -> Claim:
     """All deterministic checks for one claim."""
-    c = Claim(id=cid, section=dc.section, text=dc.text.strip(), source_ids=list(dict.fromkeys(dc.source_ids)),
+    c = Claim(id=cid, section=dc.section, text=dc.text.translate(_TYPOGRAPHY).strip(), source_ids=list(dict.fromkeys(dc.source_ids)),
               values=list(dc.values))
     checks = ClaimChecks()
 
@@ -145,11 +151,19 @@ def check_claim(dc: DraftClaim, cid: str, by_id: dict[str, Evidence], session: d
         if sid not in by_id:
             _fail(c, "source", f"cites unknown source {sid}")
 
+    # A catalyst restates a headline, so it may repeat the headline's own numbers. Other sections
+    # may not: their numbers must come from the price and financial data.
+    headline = [t for s in c.source_ids if dc.section == "catalyst" and s in by_id and by_id[s].kind == "news"
+                for t in number_tokens(str(by_id[s].value))]
+
     resolved: list[float] = []
     for v in c.values:
         e = by_id.get(v.source_id)
         checks.values_total += 1
         if e is None:
+            continue
+        if e.kind == "news" and headline:
+            checks.values_ok += 1               # the text itself is checked against the headline below
             continue
         if not isinstance(e.value, (int, float)):
             _fail(c, "number", f"{v.source_id} has no numeric value to cite")
@@ -162,7 +176,8 @@ def check_claim(dc: DraftClaim, cid: str, by_id: dict[str, Evidence], session: d
 
     for tok in number_tokens(c.text):
         checks.numbers_total += 1
-        if any(abs(abs(tok.value) - abs(r)) <= tok.tol for r in resolved):
+        if any(abs(abs(tok.value) - abs(r)) <= tok.tol for r in resolved) \
+                or any(tok.unit == h.unit and abs(abs(tok.value) - abs(h.value)) <= 1e-6 * abs(h.value) for h in headline):
             checks.numbers_ok += 1
         else:
             _fail(c, "number", f"number {tok.text} is not backed by a cited value")

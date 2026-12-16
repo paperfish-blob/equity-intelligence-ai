@@ -80,12 +80,34 @@ export interface Tonight {
 	review_seconds: number;
 }
 
+export type CheckKey = 'source' | 'number' | 'date' | 'news' | 'theme' | 'advice';
+export type CheckState = 'passed' | 'blocked' | 'not_run';
+export type CauseKey = 'no_reason' | 'too_many' | 'move' | 'old_prices' | 'no_draft';
+
+export interface BlockedClaim {
+	claim_id: string;
+	section: Section;
+	reasons: { check: CheckKey; title: string; text: string; triggers: string[] }[];
+	checks: Partial<Record<CheckKey, CheckState>>;
+}
+
+/** Why sentences were blocked, worked out by backend/app/explain.py. */
+export interface Explain {
+	causes: { key: CauseKey; text: string }[];
+	blocked: BlockedClaim[];
+	checks: Record<CheckKey, number | null> | null;   // blocked sentences per check; null = nothing to check
+	prices_as_of: string | null;               // set only when prices stop before the brief's date
+	max_blocked: number;
+}
+
 export interface BriefDetail {
 	brief: Brief;
 	evidence: Evidence[];
 	run_briefs: { id: number; ticker: string; status: BriefStatus; mode: BriefMode }[];
 	news_age: Record<string, number>;
 	freshness_days: number;
+	explain: Explain;
+	flags: string[];
 }
 
 export interface Theme { name: string; definition: string; etfs: string[] }

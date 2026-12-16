@@ -38,6 +38,8 @@ def gather_ticker(c: Candidate, run_date: date, frames: dict, settings: Settings
     facts = prices.compute(df) if df is not None else None
     if facts:
         ev.add_prices(b, facts, c.ticker)
+        if stale := ev.stale_prices(b.items, run_date):
+            b.missing("latest close", f"prices stop at {stale}")
     else:
         b.missing("prices", "no price history from yfinance")
 

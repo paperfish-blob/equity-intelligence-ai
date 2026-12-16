@@ -1,12 +1,12 @@
 <script lang="ts">
 	import SourceChip from './SourceChip.svelte';
-	import type { Claim } from '../types.ts';
+	import type { BlockedClaim, Claim } from '../types.ts';
 
 	let {
-		claim, editing = false, text = $bindable(''), removed = $bindable(false), active = null, onselect, big = false
+		claim, editing = false, text = $bindable(''), removed = $bindable(false), active = null, onselect, big = false, why
 	}: {
 		claim: Claim; editing?: boolean; text?: string; removed?: boolean; active?: string | null;
-		onselect?: (id: string) => void; big?: boolean;
+		onselect?: (id: string) => void; big?: boolean; why?: BlockedClaim;
 	} = $props();
 
 	const ok = $derived(claim.status === 'verified');
@@ -31,7 +31,7 @@
 			{#if !ok}
 				<div>
 					<span class="reason">
-						Unverified · {claim.fail_reasons.join(' · ') || 'failed a check'} · removed from the shipped brief
+						Blocked · {why?.reasons.map((r) => `${r.title} ${r.text}`).join(' ') || claim.fail_reasons.join(' · ') || 'Failed a check.'} Left out of the final brief.
 					</span>
 				</div>
 			{/if}

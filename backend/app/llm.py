@@ -83,6 +83,9 @@ ADVICE_SYSTEM = (
     "Flag a sentence if it recommends or implies buying, selling, holding, shorting, sizing a position, "
     "an entry or exit point, a price target, a stop level, or calls something a good or bad trade, setup or "
     "opportunity. Factual statements about prices, volume, fundamentals, news or risks are not advice. "
+    "Reporting what someone else did is not advice either, even when it contains the words buy or sell: an analyst "
+    "firm changing its rating or price target, an insider or fund trading or filing to trade shares, or a company "
+    "selling products or buying a business. Flag those only if the sentence also urges the reader to act. "
     "Return the zero-based index of each flagged sentence and the phrase that makes it advice."
 )
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ago, etTime } from '../format.ts';
-	import type { Claim, Evidence } from '../types.ts';
+	import type { BlockedClaim, Claim, Evidence } from '../types.ts';
 
 	let {
-		evidence, claim = null, age = null, freshDays = 5
-	}: { evidence: Evidence | null; claim?: Claim | null; age?: number | null; freshDays?: number } = $props();
+		evidence, claim = null, why, age = null, freshDays = 5
+	}: { evidence: Evidence | null; claim?: Claim | null; why?: BlockedClaim; age?: number | null; freshDays?: number } = $props();
 
 	const isNews = $derived(evidence?.kind === 'news');
 	const fresh = $derived(age === null || age <= freshDays);
@@ -43,7 +43,7 @@
 			<div class="checks">
 				{#if isNews}
 					<div class:no={!fresh}>{fresh ? '✓' : '✗'} {age === null ? 'Freshness unknown' : `${fresh ? 'Fresh' : 'Stale'}: ${age} of ${freshDays} trading days old`}</div>
-					{#if claim.section === 'catalyst'}
+					{#if claim.section === 'catalyst' && why?.checks.news !== 'not_run'}
 						<div class:no={judgeFailed}>{judgeFailed ? '✗' : '✓'} Grounding judge: {judgeFailed ? 'headline does not support the claim' : 'headline supports the claim'}</div>
 					{/if}
 				{:else if claim.checks.values_total}
@@ -51,7 +51,9 @@
 						{claim.checks.values_ok === claim.checks.values_total ? '✓' : '✗'} Numbers match: {claim.checks.values_ok} of {claim.checks.values_total} cited values
 					</div>
 				{/if}
-				<div class:no={advice}>{advice ? '✗ Advice filter: flagged' : '✓ Advice filter: clean'}</div>
+				{#if why?.checks.advice !== 'not_run'}
+					<div class:no={advice}>{advice ? '✗ Advice filter: flagged' : '✓ Advice filter: clean'}</div>
+				{/if}
 			</div>
 		{/if}
 

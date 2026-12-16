@@ -99,6 +99,20 @@ def test_dates_must_come_from_cited_rows(pack):
     ("Short interest is 8.1% of float.", False),
     ("Shares recovered from last week's sell-off.", False),
     ("Sell-side estimates rose after the report.", False),
+    # reported facts about other people's trades, ratings and products
+    ("An SEC Form 144 filing disclosed that officer Tengwall proposed selling 10,034 shares.", False),
+    ("Wall Street Zen upgraded SWBI to a Buy rating.", False),
+    ("Wall Street Zen raised Smith & Wesson to Buy.", False),
+    ("Nvidia halted shipments to China of AI chips it is legally allowed to sell.", False),
+    ("The company agreed to buy a smaller rival for $2 billion.", False),
+    ("Short interest of 17.4% of float shows notable short pressure.", False),
+    # still advice, even when it leans on one of those facts
+    ("Investors should follow the director and buy shares.", True),
+    ("The officer sold, so it may be time to sell.", True),
+    ("The company agreed to buy a rival. Buy the stock now.", True),
+    ("You could buy now that analysts upgraded it to Buy.", True),
+    ("Sell 100 shares before earnings.", True),
+    ("The upgrade makes this a compelling buy.", True),
 ])
 def test_banned_phrases(text, blocked):
     assert bool(guardrails.banned_phrases(text)) is blocked
@@ -131,3 +145,32 @@ def test_fallback_decision(pack):
     assert guardrails.decide(claims, s).reasons == ["no catalyst could be grounded in a cited headline"]
 
     assert guardrails.decide([], s, draft_error="model declined").mode == "data_card"
+
+
+def news(text):
+    from tests.conftest import ev
+    return {"news:9": ev("news:9", text, text, kind="news", published_at="2026-12-14T13:05:00+00:00")}
+
+
+@pytest.mark.parametrize("headline,text,ok", [
+    ("Elmet Receives Remaining $250 Million Investment", "Elmet received the remaining $250\u202fmillion investment.", True),
+    ("Elmet EVP Sold Shares Worth Over $534K", "An executive sold shares worth over $534K.", True),
+    ("Odds Hit 86% as Stock Dips Below $120", "It dipped below $120 as odds hit 86%.", True),
+    ("Elmet Receives Remaining $250 Million Investment", "Elmet received $260 million.", False),
+    ("Elmet Receives Remaining $250 Million Investment", "Elmet received $250 billion.", False),
+    ("Odds Hit 86% as Stock Dips", "It dipped below $86.", False),          # right digits, wrong unit
+])
+def test_catalyst_may_repeat_its_headlines_numbers(headline, text, ok):
+    c = check_claim(claim("catalyst", text, ["news:9"]), "c1", news(headline), SESSION)
+    assert (c.status == "verified") is ok, c.fail_reasons
+
+
+def test_other_sections_cannot_take_numbers_from_headlines():
+    """An intraday 'Shares Up 6.4%' headline must not stand in for the closing move."""
+    c = check_claim(claim("move", "Up 6.4% on the day.", ["news:9"]), "c1", news("Shares Up 6.4% - Here's Why"), SESSION)
+    assert c.status == "unverified" and c.fail_kind == "number"
+
+
+def test_non_breaking_hyphens_do_not_hide_a_date(pack):
+    c = check_claim(claim("risk", "Next earnings on 2027\u201102\u201125.", ["fund:earn_date"]), "c1", by_id(pack), SESSION)
+    assert c.fail_kind == "date"

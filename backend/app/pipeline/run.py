@@ -16,6 +16,7 @@ from app.llm import LLM, LLMError
 from app.models import Brief, Candidate, Claim, Evidence
 from app.pipeline import draft as drafting
 from app.pipeline import guardrails, select as selecting
+from app.pipeline.evidence import stale_prices
 from app.pipeline.gather import gather_all, gather_market
 from app.pipeline.sources import DataSources
 from app.pipeline.verify import verify
@@ -45,6 +46,9 @@ async def brief_for(
     error: Optional[str] = None
     if llm is None:
         error = f"no {settings.provider_name} credentials configured"
+    elif stale := stale_prices(items, session):
+        # Yesterday's move would pass every check and still be wrong, so don't draft at all.
+        error = f"prices stop at {stale}; the {session.isoformat()} close is not available yet"
     else:
         try:
             names = tuple(theme_names())

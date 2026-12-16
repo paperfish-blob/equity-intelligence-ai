@@ -34,7 +34,7 @@ groq:
   draft_max_tokens: 3500   # prompt is about 4K tokens, so this stays inside an 8K tokens-per-minute limit
   max_parallel: 1          # raise on a paid plan
 
-prompt_version: p-01
+prompt_version: p-02
 concurrency: 3
 
 # Eval gates (spec §4)

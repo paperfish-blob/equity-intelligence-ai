@@ -130,6 +130,10 @@ class ClaimEdit(BaseModel):
     text: str
 
 
+class FlagRequest(BaseModel):
+    flagged: bool
+
+
 class ReviewRequest(BaseModel):
     action: ReviewAction
     theme_final: Optional[str] = None

@@ -21,7 +21,7 @@ origin to the backend's `ALLOWED_ORIGINS`).
 | Route | What it does |
 |---|---|
 | `/` Tonight | Latest run: breadth tiles, each candidate's move, volume, theme, claim checks and review status. **Run now** (optionally for chosen tickers) with a live run log |
-| `/brief/[id]` Review | The brief by section with source chips, quarterly table, theme picker, price chart, source panel (headline, age, grounding quote, checks) and evidence list. Data cards show why there is no narrative. Keys: `⏎` approve · `E` edit · `⌘⏎` save edit · `R` reject · `J`/`K` next/previous. A timer records time with the brief open |
+| `/brief/[id]` Review | The brief by section with source chips, quarterly table, theme picker, price chart, source panel (headline, age, grounding quote, checks) and evidence list. Data cards show why there is no narrative: each blocked sentence with the words that triggered it, the checks it went through, and a **Blocking rules** panel. Keys: `⏎` approve · `E` edit · `⌘⏎` save edit · `R` reject · `J`/`K` next/previous. A timer records time with the brief open |
 | `/history` | Past briefs by ticker, theme, status and range, with +5/+20/+60 session forward returns |
 | `/eval` | The spec's success metrics, golden-set build/run and scores against the gates, theme backtest vs equal weight |
 
