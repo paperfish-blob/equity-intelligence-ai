@@ -22,6 +22,8 @@ It explains what is happening. It never says what to buy or sell.
 
 If a brief fails verification, the ticker gets a **data card** instead: the facts without a written story.
 
+<img src="docs/system-flow.png" width="600" alt="System flow: you start a run; code picks stocks and gathers facts; AI drafts the brief; code and a second AI check every sentence; the stock gets a full brief or a data card; you approve, edit or reject; your decision is saved for the History page, Eval page and theme backtest.">
+
 ## Repository layout
 
 | Path | What it holds |
@@ -31,6 +33,7 @@ If a brief fails verification, the ticker gets a **data card** instead: the fact
 | `config/` | `analyst.yaml` (model settings and eval gates) and `themes.yaml` (the theme list) |
 | `ops/` | A macOS launchd job for the nightly run |
 | `mockups/` | Static HTML and PNG mockups of each page |
+| `docs/` | `system-flow.png` (the diagram above), its source `system-flow.html`, and dated past versions in `flow-history/` |
 | `ai-leader-analyst-spec.md` | Product spec: problem, workflow, eval and guardrails |
 | `ai-leader-analyst-plan.md` | Build plan |
 

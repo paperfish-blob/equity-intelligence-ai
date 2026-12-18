@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--
+  Source of docs/system-flow.png, the system flow diagram linked from the README.
+  To update it: edit the SVG below, then re-render the PNG at 808 px wide (2x scale), e.g.
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --force-device-scale-factor=2 --window-size=808,1489 --screenshot=docs/system-flow.png \
+      "file://$PWD/docs/system-flow.html"
+  When the flow itself changes (a step added or removed), first copy the old PNG to
+  docs/flow-history/YYYY-MM-DD-system-flow.png, dated the day it was last accurate.
+-->
+<title>System flow</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#0c0d10;--on-ink:#fff;--muted:#5c5e66;--line:#b9bac0;--ai:#4152e6;--ai-bg:#e9ebff;--warn:#a34a08;--warn-bg:#fdf0df}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;width:808px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+svg{display:block;width:760px;height:auto;font-family:inherit}
+svg text{fill:var(--ink);font-size:13.5px}
+svg .t{font-size:16px;font-weight:650}
+svg .tag{font-size:13px;font-weight:600;text-anchor:end;fill:var(--muted)}
+svg .lab{fill:var(--muted);font-size:13px}
+svg .m{text-anchor:middle}svg .e{text-anchor:end}
+.code{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.ai{fill:var(--ai-bg);stroke:var(--ai);stroke-width:1.5}
+.you{fill:var(--ink)}svg .inv text{fill:var(--on-ink)}
+svg .inv .tag{fill:#c9cad0}
+.warn{fill:var(--warn-bg);stroke:var(--warn);stroke-width:1.5}
+.p{fill:none;stroke:var(--muted);stroke-width:1.5}.pw{stroke:var(--warn)}.dash{stroke-dasharray:5 4}
+svg .ait{fill:var(--ai)}svg .wt{fill:var(--warn)}
+</style></head><body>
+<figure>
+<svg viewBox="0 0 760 1390" role="img" aria-label="Flow from starting a run, through picking stocks, gathering facts, AI drafting and checking, to either a full brief or a data card, then your review and the saved result.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+<marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--warn)"/></marker>
+</defs>
+
+<g class="inv"><rect class="you" x="190" y="16" width="380" height="66" rx="12"/>
+<text class="t" x="208" y="43">Start a run</text><text class="tag" x="552" y="43">You</text>
+<text x="208" y="66">Click Run now on the Tonight page</text></g>
+
+<path class="p" d="M380 82V126" marker-end="url(#a)"/><text class="lab" x="392" y="108">no tickers typed</text>
+<path class="p" d="M190 49H120V289H190" marker-end="url(#a)"/>
+<text class="lab e" x="110" y="165">you typed</text><text class="lab e" x="110" y="183">tickers</text>
+
+<rect class="code" x="190" y="126" width="380" height="84" rx="12"/>
+<text class="t" x="208" y="152">Pick stocks</text><text class="tag" x="552" y="152">Code</text>
+<text x="208" y="175">New highs and top gainers from Finviz,</text><text x="208" y="194">only in this week’s 10 strongest industries</text>
+
+<path class="p" d="M380 210V248" marker-end="url(#a)"/><text class="lab" x="392" y="233">up to 10 biggest movers</text>
+
+<rect class="code" x="190" y="248" width="380" height="84" rx="12"/>
+<text class="t" x="208" y="274">Gather facts</text><text class="tag" x="552" y="274">Code</text>
+<text x="208" y="297">Prices, quarterly EPS and sales, recent news,</text><text x="208" y="316">and how the market and themes are doing</text>
+
+<path class="p" d="M380 332V370" marker-end="url(#a)"/><text class="lab" x="392" y="355">facts, each with its source link</text>
+
+<rect class="ai" x="190" y="370" width="380" height="84" rx="12"/>
+<text class="t" x="208" y="396">Draft the brief</text><text class="tag ait" x="552" y="396">AI</text>
+<text x="208" y="419">Writes only from those facts and cites a</text><text x="208" y="438">source for each sentence</text>
+
+<path class="p pw" d="M570 412H730V843H670" marker-end="url(#w)"/>
+<text class="wt" x="582" y="386">AI unavailable, or</text><text class="wt" x="582" y="403">prices are late</text>
+
+<path class="p" d="M380 454V492" marker-end="url(#a)"/><text class="lab" x="392" y="477">draft sentences</text>
+
+<rect class="ai" x="190" y="492" width="380" height="104" rx="12"/>
+<text class="t" x="208" y="518">Check every sentence</text><text class="tag ait" x="552" y="518">Code + second AI</text>
+<text x="208" y="541">Code: numbers, dates, sources, age of news</text>
+<text x="208" y="560">AI: does the headline support the reason?</text>
+<text x="208" y="579">Both: does it sound like advice?</text>
+
+<path class="p" d="M380 596V634" marker-end="url(#a)"/><text class="lab" x="392" y="619">failed sentences are blocked</text>
+
+<path class="code" d="M380 634L510 696L380 758L250 696Z"/>
+<text class="t m" x="380" y="693">Enough</text><text class="t m" x="380" y="712">passed?</text>
+
+<path class="p" d="M250 696H220V806" marker-end="url(#a)"/><text class="lab e" x="210" y="742">yes</text>
+<path class="p pw" d="M510 696H540V806" marker-end="url(#w)"/><text class="wt" x="552" y="742">no</text>
+
+<rect class="code" x="90" y="806" width="260" height="74" rx="12"/>
+<text class="t" x="108" y="834">Full brief</text><text x="108" y="858">The story, with its sources</text>
+<rect class="warn" x="410" y="806" width="260" height="74" rx="12"/>
+<text class="t" x="428" y="834">Data card</text><text x="428" y="858">Just the facts, no story</text>
+
+<path class="p" d="M220 880V930" marker-end="url(#a)"/><path class="p" d="M540 880V930" marker-end="url(#a)"/>
+<text class="lab m" x="380" y="911">both wait for review</text>
+
+<g class="inv"><rect class="you" x="190" y="930" width="380" height="66" rx="12"/>
+<text class="t" x="208" y="957">Review</text><text class="tag" x="552" y="957">You</text>
+<text x="208" y="980">Read it, open the sources, then decide</text></g>
+
+<path class="p" d="M380 996V1056" marker-end="url(#a)"/>
+<path class="p" d="M380 1026H180V1056" marker-end="url(#a)"/><path class="p" d="M380 1026H580V1056" marker-end="url(#a)"/>
+
+<rect class="code" x="90" y="1056" width="180" height="66" rx="12"/><text class="t m" x="180" y="1083">Approve</text><text class="m" x="180" y="1105">final as written</text>
+<rect class="code" x="290" y="1056" width="180" height="66" rx="12"/><text class="t m" x="380" y="1083">Edit</text><text class="m" x="380" y="1105">full briefs only</text>
+<rect class="code" x="490" y="1056" width="180" height="66" rx="12"/><text class="t m" x="580" y="1083">Reject</text><text class="m" x="580" y="1105">kept as a bad example</text>
+
+<path class="p" d="M180 1122V1164" marker-end="url(#a)"/><path class="p" d="M380 1122V1164" marker-end="url(#a)"/><path class="p" d="M580 1122V1164" marker-end="url(#a)"/>
+
+<rect class="code" x="90" y="1164" width="580" height="66" rx="12"/>
+<text class="t" x="108" y="1191">Save your decision</text><text class="tag" x="652" y="1191">Code</text>
+<text x="108" y="1214">Final brief, theme and review time, in the database on your Mac</text>
+
+<path class="p" d="M180 1230V1292" marker-end="url(#a)"/><path class="p" d="M380 1230V1292" marker-end="url(#a)"/><path class="p dash" d="M580 1230V1292" marker-end="url(#a)"/>
+<text class="lab" x="190" y="1265">look back</text><text class="lab" x="390" y="1265">measure</text><text class="lab" x="590" y="1265">run by hand</text>
+
+<rect class="code" x="90" y="1292" width="180" height="78" rx="12"/><text class="t m" x="180" y="1320">History page</text><text class="m" x="180" y="1344">every past brief</text>
+<rect class="code" x="290" y="1292" width="180" height="78" rx="12"/><text class="t m" x="380" y="1320">Eval page</text><text class="m" x="380" y="1344">time, accuracy, trust</text>
+<rect class="code" x="490" y="1292" width="180" height="78" rx="12"/><text class="t m" x="580" y="1320">Theme backtest</text><text class="m" x="580" y="1344">did your themes</text><text class="m" x="580" y="1361">do well later?</text>
+</svg>
+<figcaption>“Enough passed” means the price-move sentence passed, at least one reason for the move passed, and no more than two sentences failed.</figcaption></figure>
+</body></html>
