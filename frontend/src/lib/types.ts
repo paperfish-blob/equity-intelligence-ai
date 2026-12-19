@@ -153,6 +153,8 @@ export interface BriefDetail {
 	news_age: Record<string, number>;
 	/** Market and theme facts the run collected, counted by page. Missing from an API started before it was added. */
 	shared_sources?: SharedSource[];
+	/** Shared market and theme facts that no sentence cites. Missing from an API started before it was added. */
+	unused_shared?: Evidence[];
 	freshness_days: number;
 	explain: Explain;
 	flags: string[];

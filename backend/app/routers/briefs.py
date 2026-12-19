@@ -33,6 +33,8 @@ def get_brief(brief_id: int) -> dict:
     cited = {s for c in b.claims for s in c.source_ids}
     all_shared = db.get_evidence(b.run_id, None)
     shared = [e for e in all_shared if e.source_id in cited]
+    # The shared facts no sentence cites, for the sources card's "Collected but not used" details.
+    unused_shared = [e for e in all_shared if e.source_id not in cited and e.kind != "missing"]
     # Market and theme facts the AI also saw, counted by page, so the sources card can say what went unused.
     shared_sources: dict[tuple, int] = {}
     for e in all_shared:
@@ -47,6 +49,7 @@ def get_brief(brief_id: int) -> dict:
     return {"brief": b, "evidence": own + shared, "run_briefs": siblings, "news_age": news_age,
             "shared_sources": [{"url": u, "kind": k, "source_name": s, "count": n}
                                for (u, k, s), n in shared_sources.items()],
+            "unused_shared": unused_shared,
             "freshness_days": settings().freshness_trading_days,
             "explain": explain_brief(b, own, settings()), "flags": db.get_block_flags(brief_id)}
 

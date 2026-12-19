@@ -1,45 +1,18 @@
 <script lang="ts">
 	import SourceChip from './SourceChip.svelte';
+	import UnusedFacts from './UnusedFacts.svelte';
 	import { etTime } from '../format.ts';
+	import { etfs, groupKey, listing, outlet, pageLabel, site, themeName } from '../sources.ts';
 	import type { Brief, Evidence, SharedSource } from '../types.ts';
 
 	let {
-		brief, evidence, shared, active = null, onselect
+		brief, evidence, shared, sharedUnused, newsAge, freshDays, active = null, onselect
 	}: {
-		brief: Brief; evidence: Evidence[]; shared?: SharedSource[];
-		active?: string | null; onselect?: (id: string) => void;
+		brief: Brief; evidence: Evidence[]; shared?: SharedSource[]; sharedUnused?: Evidence[];
+		newsAge: Record<string, number>; freshDays: number; active?: string | null; onselect?: (id: string) => void;
 	} = $props();
 
 	type Group = { key: string; label: string; what: string; url: string | null; rows: Evidence[] };
-
-	let open = $state(false);
-
-	function host(url: string | null): string {
-		if (!url) return '';
-		try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
-	}
-
-	// The website's everyday name: the stored source name says which page or library, not the site.
-	function site(url: string | null, sourceName: string): string {
-		const h = host(url);
-		if (h.endsWith('yahoo.com')) return 'Yahoo Finance';
-		if (h.endsWith('finviz.com')) return 'Finviz';
-		if (h === 'news.google.com') return 'Google News';
-		return sourceName.split(' (')[0] || h;
-	}
-
-	const outlet = (e: Evidence) => e.source_name.split(' via ')[0];
-
-	function listing(items: string[]): string {
-		return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-	}
-
-	// One group per web page: a ticker's quote page holds both its quote and its statements.
-	function groupKey(e: Evidence): string {
-		if (e.kind === 'news') return `news:${e.source_id}`;
-		if (e.kind === 'market') return 'market';
-		return `${e.kind === 'theme' ? 'theme' : 'page'}:${e.url ?? e.source_name}`;
-	}
 
 	const own = $derived(evidence.filter((e) => e.ticker !== null && e.kind !== 'missing'));
 	const citedIds = $derived(new Set(brief.claims.flatMap((c) => c.source_ids)));
@@ -75,15 +48,15 @@
 				const total = sharedCount('market') || n;
 				g.what = `Whole-market counts · ${n} of ${total} facts`;
 			} else if (e.kind === 'theme') {
-				const etfs = e.source_name.match(/\(([^)]+)\)/)?.[1].split(/,\s*/) ?? [];
-				g.label = etfs.length ? `${name} · ${listing(etfs)}` : name;
-				const theme = e.field.split(' proxy ETFs')[0];
+				const list = etfs(e);
+				g.label = list.length ? `${name} · ${listing(list)}` : name;
+				const theme = themeName(e);
 				const total = sharedCount('theme', e.url) || n;
 				g.what = `The ${theme} theme's ETFs · ${n} of ${total} facts`;
 			} else {
-				const prices = g.rows.every((r) => r.kind === 'price');
-				g.label = `${name} · ${brief.ticker} ${prices ? 'prices' : 'quote page'}`;
-				const total = own.filter((r) => r.kind !== 'news' && groupKey(r) === g.key).length;
+				const all = own.filter((r) => r.kind !== 'news' && groupKey(r) === g.key);
+				g.label = pageLabel(all, brief.ticker);
+				const total = all.length;
 				g.what = `${n} of ${total} facts collected from here`;
 			}
 		}
@@ -95,38 +68,6 @@
 		return last ? new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/New_York' }) : null;
 	});
 
-	// What the AI was also given but no sentence cites.
-	const unused = $derived.by(() => {
-		const out: { text: string; n: number }[] = [];
-		const news = own.filter((e) => e.kind === 'news' && !citedIds.has(e.source_id));
-		if (news.length) {
-			const by = new Map<string, number>();
-			for (const e of news) by.set(outlet(e), (by.get(outlet(e)) ?? 0) + 1);
-			const names = [...by].map(([o, k]) => (k > 1 ? `${o} (${k})` : o));
-			out.push({ text: `Headlines from ${listing(names)}`, n: news.length });
-		}
-		const facts = own.filter((e) => e.kind !== 'news' && !citedIds.has(e.source_id));
-		if (facts.length) {
-			const sites = [...new Set(facts.map((e) => site(e.url, e.source_name)))];
-			out.push({ text: `Other price and company facts from ${listing(sites)}`, n: facts.length });
-		}
-		if (shared) {
-			const theme = sharedCount('theme') - cited.filter((e) => e.kind === 'theme').length;
-			if (theme > 0) {
-				const pages = shared.filter((s) => s.kind === 'theme');
-				const sites = [...new Set(pages.map((s) => site(s.url, s.source_name)))];
-				const more = cited.some((e) => e.kind === 'theme') ? ', apart from those cited above' : '';
-				out.push({ text: `ETF prices for the ${pages.length} themes, from ${listing(sites)}${more}`, n: theme });
-			}
-			const market = sharedCount('market') - cited.filter((e) => e.kind === 'market').length;
-			if (market > 0) {
-				const s = shared.find((x) => x.kind === 'market')!;
-				out.push({ text: `Whole-market breadth from ${site(s.url, s.source_name)} screener counts`, n: market });
-			}
-		}
-		return out;
-	});
-	const unusedTotal = $derived(unused.reduce((n, u) => n + u.n, 0));
 	const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 </script>
 
@@ -167,23 +108,7 @@
 		</div>
 	{/if}
 
-	{#if unusedTotal || !shared}
-		<div class="unused">
-			<button type="button" class="toggle" aria-expanded={open} onclick={() => (open = !open)}>
-				<span>Collected but not used: {plural(unusedTotal, 'fact')}</span>
-				<span class="muted">{open ? 'Hide ⌃' : 'Show ⌄'}</span>
-			</button>
-			{#if open}
-				<p class="muted s">The AI saw these too, but no sentence cites them.</p>
-				{#each unused as u (u.text)}
-					<div class="un"><span>{u.text}</span><span class="muted num">{u.n}</span></div>
-				{/each}
-				{#if !shared}
-					<p class="muted s">Restart the API to count the market and theme facts as well.</p>
-				{/if}
-			{/if}
-		</div>
-	{/if}
+	<UnusedFacts ticker={brief.ticker} {own} {cited} {shared} {sharedUnused} {newsAge} {freshDays} {active} {onselect} />
 </section>
 
 <style>
@@ -202,11 +127,4 @@
 	.fact:has(.news) { align-items: start; }
 	.hd { flex-direction: column; align-items: flex-start; gap: 2px; }
 	.miss .gn { color: var(--amber); }
-	.unused { padding: 4px 18px 10px; }
-	.toggle {
-		display: flex; justify-content: space-between; width: 100%; padding: 10px 0; border: 0; background: none;
-		font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left;
-	}
-	.unused p { margin: 0 0 4px; }
-	.un { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; }
 </style>

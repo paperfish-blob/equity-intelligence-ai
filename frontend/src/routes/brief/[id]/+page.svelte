@@ -64,7 +64,8 @@
 	const brief = $derived(d?.brief);
 	const why = $derived(new Map((d?.explain.blocked ?? []).map((b) => [b.claim_id, b])));
 	const oldPrices = $derived(d?.explain.prices_as_of ?? null);
-	const ev = $derived(new Map((d?.evidence ?? []).map((e) => [e.source_id, e])));
+	// The unused shared facts are included so their chips in the sources card open the Source panel too.
+	const ev = $derived(new Map([...(d?.evidence ?? []), ...(d?.unused_shared ?? [])].map((e) => [e.source_id, e])));
 	const pos = $derived(d ? d.run_briefs.findIndex((b) => b.id === id) : -1);
 	const claimsBy = $derived.by(() => {
 		const out: Record<string, NonNullable<typeof brief>['claims']> = {};
@@ -238,7 +239,10 @@
 				{:else}
 					<PriceChart ticker={brief.ticker} until={brief.date} />
 					{@render source()}
-					<SourcesCard {brief} evidence={d!.evidence} shared={d!.shared_sources} {active} onselect={select} />
+					{#key brief.id}
+						<SourcesCard {brief} evidence={d!.evidence} shared={d!.shared_sources} sharedUnused={d!.unused_shared}
+							newsAge={d!.news_age} freshDays={d!.freshness_days} {active} onselect={select} />
+					{/key}
 				{/if}
 			</aside>
 		</div>

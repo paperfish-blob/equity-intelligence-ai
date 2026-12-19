@@ -36,6 +36,9 @@ def test_brief_detail_has_news_age_and_health_reports_llm(monkeypatch):
         shared_ids = {e["source_id"] for e in d["evidence"] if e["ticker"] is None}
         cited = {i for c in d["brief"]["claims"] for i in c["source_ids"]}
         assert shared_ids <= cited and sum(s["count"] for s in d["shared_sources"]) > len(shared_ids)
+        unused = {e["source_id"] for e in d["unused_shared"]}
+        assert unused and not unused & cited and all(e["ticker"] is None for e in d["unused_shared"])
+        assert len(unused) + len(shared_ids) == sum(s["count"] for s in d["shared_sources"])
         assert "llm" in client.get("/api/health").json()
         g = client.get("/api/eval/golden").json()
         assert g["items"] == 0 and g["running"] is False
