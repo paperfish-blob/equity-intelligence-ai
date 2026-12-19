@@ -110,11 +110,15 @@ export interface Explain {
 	max_blocked: number;
 }
 
+export interface SharedSource { url: string | null; kind: EvidenceKind; source_name: string; count: number }
+
 export interface BriefDetail {
 	brief: Brief;
 	evidence: Evidence[];
 	run_briefs: { id: number; ticker: string; status: BriefStatus; mode: BriefMode }[];
 	news_age: Record<string, number>;
+	/** Market and theme facts the run collected, counted by page. Missing from an API started before it was added. */
+	shared_sources?: SharedSource[];
 	freshness_days: number;
 	explain: Explain;
 	flags: string[];

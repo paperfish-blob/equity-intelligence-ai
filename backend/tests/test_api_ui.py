@@ -28,6 +28,12 @@ def test_brief_detail_has_news_age_and_health_reports_llm(monkeypatch):
         bid = tb["id"]
         d = client.get(f"/api/briefs/{bid}").json()
         assert d["news_age"] == {"news:1": 0} and d["freshness_days"] == 5
+        # Every shared market and theme page is counted, cited or not, so the sources card can show what went unused.
+        kinds = {s["kind"] for s in d["shared_sources"]}
+        assert kinds == {"market", "theme"} and all(s["count"] >= 1 and s["source_name"] for s in d["shared_sources"])
+        shared_ids = {e["source_id"] for e in d["evidence"] if e["ticker"] is None}
+        cited = {i for c in d["brief"]["claims"] for i in c["source_ids"]}
+        assert shared_ids <= cited and sum(s["count"] for s in d["shared_sources"]) > len(shared_ids)
         assert "llm" in client.get("/api/health").json()
         g = client.get("/api/eval/golden").json()
         assert g["items"] == 0 and g["running"] is False

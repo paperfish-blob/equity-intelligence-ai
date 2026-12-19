@@ -7,13 +7,13 @@
 	import ChecksCard from '#lib/components/ChecksCard.svelte';
 	import ClaimRow from '#lib/components/ClaimRow.svelte';
 	import DataCard from '#lib/components/DataCard.svelte';
-	import EvidenceList from '#lib/components/EvidenceList.svelte';
 	import FundamentalsTable from '#lib/components/FundamentalsTable.svelte';
 	import Headlines from '#lib/components/Headlines.svelte';
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import RulesPanel from '#lib/components/RulesPanel.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import SourcePanel from '#lib/components/SourcePanel.svelte';
+	import SourcesCard from '#lib/components/SourcesCard.svelte';
 	import StatusChip from '#lib/components/StatusChip.svelte';
 	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
 	import type { BriefDetail, Theme } from '#lib/types.ts';
@@ -70,10 +70,6 @@
 		const out: Record<string, NonNullable<typeof brief>['claims']> = {};
 		for (const c of brief?.claims ?? []) (out[c.section] ??= []).push(c);
 		return out;
-	});
-	const cited = $derived.by(() => {
-		const ids = [...new Set((brief?.claims ?? []).flatMap((c) => c.source_ids))];
-		return ids.flatMap((s) => (ev.get(s) ? [ev.get(s)!] : []));
 	});
 	const activeClaim = $derived(brief?.claims.find((c) => active && c.source_ids.includes(active)) ?? null);
 	const counts = $derived({
@@ -242,7 +238,7 @@
 				{:else}
 					<PriceChart ticker={brief.ticker} until={brief.date} />
 					{@render source()}
-					<EvidenceList items={cited} {active} onselect={select} />
+					<SourcesCard {brief} evidence={d!.evidence} shared={d!.shared_sources} {active} onselect={select} />
 				{/if}
 			</aside>
 		</div>

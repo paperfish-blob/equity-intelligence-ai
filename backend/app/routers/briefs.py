@@ -31,13 +31,22 @@ def get_brief(brief_id: int) -> dict:
         raise HTTPException(404, f"brief {brief_id} not found")
     own = db.get_evidence(b.run_id, b.ticker, include_shared=False)
     cited = {s for c in b.claims for s in c.source_ids}
-    shared = [e for e in db.get_evidence(b.run_id, None) if e.source_id in cited]
+    all_shared = db.get_evidence(b.run_id, None)
+    shared = [e for e in all_shared if e.source_id in cited]
+    # Market and theme facts the AI also saw, counted by page, so the sources card can say what went unused.
+    shared_sources: dict[tuple, int] = {}
+    for e in all_shared:
+        if e.ticker is None and e.kind != "missing":
+            k = (e.url, e.kind, e.source_name)
+            shared_sources[k] = shared_sources.get(k, 0) + 1
     siblings = [{"id": x.id, "ticker": x.ticker, "status": x.status, "mode": x.mode}
                 for x in db.list_briefs(run_id=b.run_id)]
     d = date.fromisoformat(b.date)
     news_age = {e.source_id: calendar.trading_days_old(date.fromisoformat(e.published_at[:10]), d)
                 for e in own if e.kind == "news" and e.published_at}
     return {"brief": b, "evidence": own + shared, "run_briefs": siblings, "news_age": news_age,
+            "shared_sources": [{"url": u, "kind": k, "source_name": s, "count": n}
+                               for (u, k, s), n in shared_sources.items()],
             "freshness_days": settings().freshness_trading_days,
             "explain": explain_brief(b, own, settings()), "flags": db.get_block_flags(brief_id)}
 
