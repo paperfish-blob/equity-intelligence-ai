@@ -20,8 +20,8 @@ origin to the backend's `ALLOWED_ORIGINS`).
 
 | Route | What it does |
 |---|---|
-| `/` Tonight | Latest run: breadth tiles, each candidate's move, volume, theme, claim checks and review status. **Run now** (optionally for chosen tickers) with a live run log |
-| `/brief/[id]` Review | The brief by section with source chips, quarterly table, theme picker, price chart, source panel (headline, age, grounding quote, checks) and evidence list. Data cards show why there is no narrative: each blocked sentence with the words that triggered it, the checks it went through, and a **Blocking rules** panel. Keys: `⏎` approve · `E` edit · `⌘⏎` save edit · `R` reject · `J`/`K` next/previous. A timer records time with the brief open |
+| `/` Tonight | Latest run: breadth tiles, a **How tonight's stocks were picked** card (collapsed to one line; opens to the week's strongest industries, each screen's found → kept counts with links, and the picks), each candidate's move, volume, theme, claim checks and review status. **Run now** (optionally for chosen tickers) with a live run log |
+| `/brief/[id]` Review | The brief by section with source chips, quarterly table, theme picker, price chart, source panel (headline, age, grounding quote, checks) and a **Sources used in this brief** card (cited facts grouped by web page, with links and "X of Y facts collected from here", plus a collapsible list of what was collected but not used). Data cards show why there is no narrative: each blocked sentence with the words that triggered it, the checks it went through, and a **Checks on this brief** panel. Keys: `⏎` approve · `E` edit · `⌘⏎` save edit · `R` reject · `J`/`K` next/previous. A timer records time with the brief open |
 | `/history` | Past briefs by ticker, theme, status and range, with +5/+20/+60 session forward returns |
 | `/eval` | The spec's success metrics, golden-set build/run and scores against the gates, theme backtest vs equal weight |
 

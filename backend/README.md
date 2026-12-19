@@ -40,7 +40,7 @@ cut at the last completed session; the run log says so.
 
 | Step | Module | Notes |
 |---|---|---|
-| Select | `pipeline/select.py` | `new_highs` + `top_gainers` presets, limited to the top 10 industries by 1-week performance |
+| Select | `pipeline/select.py` | `new_highs` + `top_gainers` presets, limited to the top 10 industries by 1-week performance. Saves a record of the step (industries, each screen's counts and URL, picks and the stocks passed over) in `runs.selection` for the Tonight page |
 | Gather | `pipeline/gather.py`, `data/*` | Finviz quote + statements, news (Finviz → Google News → Yahoo), yfinance prices; each fact is an evidence row with a URL. A failed source becomes a `missing:*` row. If Yahoo's daily bar has no close yet, the close comes from its 16:00 quote; if that is missing too, the ticker becomes a data card instead of using the day before |
 | Context | `data/breadth.py`, `data/theme_etfs.py` | Market breadth and theme ETF strength, shared by all tickers |
 | Draft | `pipeline/draft.py`, `llm.py` | `openai/gpt-oss-120b` on Groq (or `claude-opus-5-5`), structured output, cites `source_id`s only |

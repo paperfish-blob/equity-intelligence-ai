@@ -14,11 +14,11 @@ It explains what is happening. It never says what to buy or sell.
 
 ## How it works
 
-1. **Select:** Finviz screens (new highs and top gainers) pick the day's leaders.
+1. **Select:** Finviz screens (new highs and top gainers) pick the day's leaders from this week's 10 strongest industries. On the Tonight page, the **How tonight's stocks were picked** card shows each step: the industries, what each screen found and kept, and the picks.
 2. **Gather:** plain code with no LLM pulls prices, quarterly EPS and sales, and news. Each fact is stored as evidence with its source URL.
 3. **Draft:** a model on Groq (or Claude, if you switch) writes the brief from that evidence only and cites a source for each claim.
 4. **Verify:** checks confirm that every number matches the evidence and that each catalyst is backed by recent news. Guardrails block anything that reads as advice.
-5. **Review:** the trader approves, edits or rejects each brief in the web app.
+5. **Review:** the trader approves, edits or rejects each brief in the web app. Beside each brief, the **Sources used in this brief** card groups the cited facts by the web page they came from, links to each page, and lists what the AI was given but no sentence cites.
 
 If a brief fails verification, the ticker gets a **data card** instead: the facts without a written story.
 
