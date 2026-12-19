@@ -87,10 +87,16 @@ async def run_nightly(
 
     try:
         log(f"session {session.isoformat()}")
-        if not tickers and calendar.market_live():
+        live = not tickers and calendar.market_live()
+        if live:
             log(f"warning: market is open, so Finviz screens show today's live movers, not {session.isoformat()}; "
                 "prices and news are cut at that session")
-        cands = selecting.manual(tickers) if tickers else await asyncio.to_thread(selecting.select, settings, src, log)
+        if tickers:
+            cands = selecting.manual(tickers)
+            db.save_selection(run_id, selecting.manual_selection(cands))
+        else:
+            cands = await asyncio.to_thread(selecting.select, settings, src, log,
+                                            lambda sel: db.save_selection(run_id, sel | {"live_market": live}))
         if not cands:
             log("no candidates tonight")
             db.finish_run(run_id, "done", usage=llm.usage.as_dict() if llm else {})

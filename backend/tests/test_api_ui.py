@@ -23,7 +23,9 @@ def test_brief_detail_has_news_age_and_health_reports_llm(monkeypatch):
     from app.data import calendar
     monkeypatch.setattr(calendar, "latest_completed_session", lambda now=None: SESSION)
     with TestClient(app) as client:
-        tb = client.get("/api/tonight").json()["briefs"][0]
+        tn = client.get("/api/tonight").json()
+        assert tn["selection"]["kind"] == "screens" and tn["selection"]["picked"][0]["ticker"] == "RKLB"
+        tb = tn["briefs"][0]
         assert set(tb["facts"]) >= {"px:close", "px:vol_ratio"}
         bid = tb["id"]
         d = client.get(f"/api/briefs/{bid}").json()

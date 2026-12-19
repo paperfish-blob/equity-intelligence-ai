@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api.ts';
 	import { claimCounts, etTime, pct, presetLabel, providerName, sessionDate, signClass } from '#lib/format.ts';
+	import PickedCard from '#lib/components/PickedCard.svelte';
 	import StatusChip from '#lib/components/StatusChip.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import type { Provider, RunSummary, Tonight } from '#lib/types.ts';
@@ -125,6 +126,8 @@
 		{#if marketMissing.length}
 			<div class="notice"><b>Market context incomplete.</b><span>{marketMissing.map((e) => e.display).join(' · ')}</span></div>
 		{/if}
+
+		{#if data.selection}<PickedCard selection={data.selection} />{/if}
 
 		<div class="card">
 			{#if data.briefs.length}

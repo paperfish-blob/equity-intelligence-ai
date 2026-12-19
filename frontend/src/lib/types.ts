@@ -78,7 +78,41 @@ export interface Tonight {
 	market: Evidence[];
 	reviewed: number;
 	review_seconds: number;
+	/** How the run's stocks were picked. Missing from an API started before it was added. */
+	selection?: Selection | null;
 }
+
+export interface PickedStock { ticker: string; change_pct: number | null; industry: string; presets: string[] }
+
+export interface ScreenRecord {
+	name: string;
+	label: string;
+	url: string | null;
+	total: number | null;
+	/** Rows read before the industry filter; null on runs rebuilt from the log. */
+	read: number | null;
+	kept: number;
+	failed: string | null;
+}
+
+/** 'log' means the record was rebuilt from an older run's log lines. */
+export type Selection =
+	| { kind: 'manual'; recorded: 'run' | 'log'; tickers: string[] }
+	| {
+		kind: 'screens';
+		recorded: 'run' | 'log';
+		industries_url: string;
+		top_industries: number;
+		industries: { name: string; perf_week: number | null }[];
+		filters: string[];
+		screens: ScreenRecord[];
+		unique: number;
+		cap: number;
+		picked: PickedStock[];
+		/** Stocks that passed a screen but moved less than the picks; null when not recorded. */
+		passed_over: PickedStock[] | null;
+		live_market?: boolean;
+	};
 
 export type CheckKey = 'source' | 'number' | 'date' | 'news' | 'theme' | 'advice';
 export type CheckState = 'passed' | 'blocked' | 'not_run';

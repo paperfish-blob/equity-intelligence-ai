@@ -25,6 +25,41 @@ def test_select_keeps_top_industries_only():
     assert db.get_candidates(run_id)[0].presets == ["New high", "Top gainer"]
 
 
+def test_run_saves_how_its_stocks_were_picked():
+    from app.pipeline.select import selection_from_log
+    run_id = run(llm=llm(), src=fake_sources())
+    sel = db.get_selection(run_id)
+    assert sel["kind"] == "screens" and sel["recorded"] == "run" and sel["live_market"] is False
+    assert sel["industries"] == [{"name": "Aerospace & Defense", "perf_week": 6.7}]
+    assert [(s["name"], s["total"], s["kept"], s["failed"]) for s in sel["screens"]] == \
+        [("new_highs", 2, 1, None), ("top_gainers", 2, 1, None)]
+    assert sel["unique"] == 1 and [p["ticker"] for p in sel["picked"]] == ["RKLB"] and sel["passed_over"] == []
+    assert sel["filters"] == ["stocks only", "average volume over 500K shares", "price over $5"]
+    # Older runs have no record; the log and saved candidates rebuild the same picture.
+    r = db.get_run(run_id)
+    old = selection_from_log(r.presets, r.log, db.get_candidates(run_id), Settings())
+    keep = ("industries", "unique", "picked", "live_market", "top_industries")
+    assert {k: old[k] for k in keep} == {k: sel[k] for k in keep} and old["recorded"] == "log"
+    assert [(s["total"], s["kept"]) for s in old["screens"]] == [(2, 1), (2, 1)]
+
+
+def test_manual_run_saves_the_typed_tickers():
+    run_id = run(llm=llm(), src=fake_sources(), tickers=["rklb"])
+    assert db.get_selection(run_id) == {"kind": "manual", "recorded": "run", "tickers": ["RKLB"]}
+
+
+def test_init_db_adds_the_selection_column_to_an_old_database(tmp_path):
+    import sqlite3
+    p = tmp_path / "old.db"
+    with sqlite3.connect(p) as c:
+        c.execute("CREATE TABLE runs (id INTEGER PRIMARY KEY, date TEXT NOT NULL, status TEXT NOT NULL, "
+                  "started_at TEXT NOT NULL, finished_at TEXT, presets TEXT NOT NULL DEFAULT '[]', error TEXT, "
+                  "log TEXT NOT NULL DEFAULT '[]', usage TEXT NOT NULL DEFAULT '{}')")
+    db.init_db(p)
+    with sqlite3.connect(p) as c:
+        assert "selection" in {r[1] for r in c.execute("PRAGMA table_info(runs)")}
+
+
 def test_full_run_produces_verified_narrative():
     run_id = run(llm=llm(), src=fake_sources())
     r = db.get_run(run_id)

@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS runs (
   presets TEXT NOT NULL DEFAULT '[]',
   error TEXT,
   log TEXT NOT NULL DEFAULT '[]',
-  usage TEXT NOT NULL DEFAULT '{}'
+  usage TEXT NOT NULL DEFAULT '{}',
+  selection TEXT                     -- how the stocks were picked (JSON), from select.py
 );
 CREATE TABLE IF NOT EXISTS candidates (
   run_id INTEGER NOT NULL REFERENCES runs(id),
@@ -107,9 +108,18 @@ def connect(path: Optional[Path] = None) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+# Columns added after the first release, for databases made before them.
+_ADDED = {"runs": {"selection": "TEXT"}}
+
+
 def init_db(path: Optional[Path] = None) -> None:
     with connect(path) as c:
         c.executescript(SCHEMA)
+        for table, cols in _ADDED.items():
+            have = {r["name"] for r in c.execute(f"PRAGMA table_info({table})")}
+            for col, typ in cols.items():
+                if col not in have:
+                    c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
 
 
 # ── runs ────────────────────────────────────────────────────────────────────────
@@ -137,6 +147,17 @@ def finish_run(run_id: int, status: str, error: Optional[str] = None, usage: Opt
             "UPDATE runs SET status = ?, finished_at = ?, error = ?, usage = ? WHERE id = ?",
             (status, now_iso(), error, json.dumps(usage or {}), run_id),
         )
+
+
+def save_selection(run_id: int, selection: dict) -> None:
+    with connect() as c:
+        c.execute("UPDATE runs SET selection = ? WHERE id = ?", (json.dumps(selection), run_id))
+
+
+def get_selection(run_id: int) -> Optional[dict]:
+    with connect() as c:
+        row = c.execute("SELECT selection FROM runs WHERE id = ?", (run_id,)).fetchone()
+        return json.loads(row["selection"]) if row and row["selection"] else None
 
 
 def _run_summary(c: sqlite3.Connection, row: sqlite3.Row) -> RunSummary:
