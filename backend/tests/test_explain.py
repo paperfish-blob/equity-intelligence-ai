@@ -112,3 +112,32 @@ def test_old_prices_are_the_stated_cause():
     out = explain_brief(b, db.get_evidence(b.run_id, "RKLB"), Settings())
     assert [c["key"] for c in out["causes"]] == ["old_prices"] and "15 Dec" in out["causes"][0]["text"]
     assert out["prices_as_of"] == "2026-12-14" and out["checks"] is None
+
+
+def test_results_count_each_check_and_quote_a_real_number(pack):
+    claims = asyncio.run(verify(good_claims(), pack, SESSION, FakeLLM(), 5))
+    r = explain_brief(brief_with(claims), pack, Settings())["results"]
+    assert r["per_check"]["advice"] == {"applies": 5, "passed": 5, "blocked": 0}
+    assert r["per_check"]["news"] == {"applies": 1, "passed": 1, "blocked": 0}
+    assert r["numbers"] == {"total": 6, "ok": 6} and r["source_tags"] == 9
+    assert r["date_sentences"] == 2                       # "Dec 14" and "2026-09-30"
+    ex = r["number_example"]                              # from the fundamentals sentence, matched to its source
+    assert (ex["text"], ex["source_id"]) == ("32.0%", "fund:q0:sales_yoy")
+
+
+def test_results_keep_checks_an_earlier_block_stopped_apart_from_passes(pack):
+    rest = [c for c in good_claims() if c.section != "catalyst"]
+    blocked = claim("catalyst", "Up 99.9% after the multi-launch agreement with a satellite operator.", ["news:1"])
+    claims = asyncio.run(verify(rest + [blocked], pack, SESSION, FakeLLM(), 5))
+    r = explain_brief(brief_with(claims), pack, Settings())["results"]
+    assert r["per_check"]["number"]["blocked"] == 1
+    assert r["per_check"]["news"] == {"applies": 1, "passed": 0, "blocked": 0}   # never reached, not passed
+    assert r["date_sentences"] == 1
+
+
+def test_mentions_date():
+    from app.pipeline.verify import mentions_date
+
+    assert mentions_date("Reported on Dec 14.") and mentions_date("Quarter ended 2026-09-30.")
+    assert mentions_date("Signed on 3 December.") and mentions_date("Since March 2026.")
+    assert not mentions_date("Up 8.4% on 2.1× its 50-day average.")

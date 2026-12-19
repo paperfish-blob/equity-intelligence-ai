@@ -124,6 +124,12 @@ def bad_dates(text: str, refs: DateRefs) -> list[str]:
     return bad
 
 
+def mentions_date(text: str) -> bool:
+    """Whether the text has any date that bad_dates would check."""
+    stripped = _ISO.sub(" ", text)
+    return bool(_ISO.search(text) or _MON_YEAR.search(stripped) or _DAY_MON.search(stripped) or _MON_DAY.search(stripped))
+
+
 def _fail(c: Claim, kind: str, reason: str) -> None:
     c.status = "unverified"
     c.fail_reasons.append(reason)

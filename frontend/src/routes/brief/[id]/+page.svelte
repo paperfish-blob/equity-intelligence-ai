@@ -180,7 +180,7 @@
 				</div>
 			</div>
 			<div class="tools">
-				<button type="button" class="btn" onclick={() => (showRules = true)}>Blocking rules</button>
+				<button type="button" class="btn" onclick={() => (showRules = true)}>Checks on this brief</button>
 				<div class="timer" title="Time with this brief open">⏱ {clock(seconds)} open</div>
 			</div>
 		</div>
@@ -250,7 +250,7 @@
 </main>
 
 {#if brief}
-	<RulesPanel bind:open={showRules} explain={d!.explain} freshDays={d!.freshness_days} />
+	<RulesPanel bind:open={showRules} {brief} explain={d!.explain} evidence={ev} newsAge={d!.news_age} freshDays={d!.freshness_days} />
 	<div class="actionbar">
 		{#if editing}
 			<button class="btn" onclick={cancelEdit} disabled={busy}>Cancel <span class="kbd">Esc</span></button>

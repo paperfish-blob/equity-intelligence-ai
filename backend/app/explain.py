@@ -13,6 +13,7 @@ from typing import Optional
 from app.config import Settings
 from app.models import Brief, Claim, Evidence
 from app.pipeline.evidence import stale_prices
+from app.pipeline.verify import mentions_date, number_tokens
 
 # The order the pipeline runs them in. A sentence blocked in one stage never reaches the next.
 STAGES = {"source": 0, "number": 0, "date": 0, "news": 1, "theme": 2, "advice": 3}
@@ -114,6 +115,41 @@ def _causes(b: Brief, max_failed: int) -> list[dict]:
     return out
 
 
+_EXAMPLE_ORDER = {"fundamentals": 0, "move": 1, "risk": 2, "theme": 3}
+
+
+def number_example(claims: list[Claim], by_id: dict[str, Evidence]) -> Optional[dict]:
+    """One number from a sentence that passed, with the source value it matched, to show the check working."""
+    for c in sorted(claims, key=lambda c: _EXAMPLE_ORDER.get(c.section, 9)):
+        if c.status != "verified" or c.edited or c.section == "catalyst":
+            continue
+        tokens = number_tokens(c.text)
+        for v in c.values:
+            e = by_id.get(v.source_id)
+            if e is None or not isinstance(e.value, (int, float)):
+                continue
+            for t in tokens:
+                if abs(abs(t.value) - abs(float(e.value))) <= t.tol:
+                    return {"text": t.text, "source_id": e.source_id, "display": e.display}
+    return None
+
+
+def check_results(b: Brief, claims: list[dict], evidence: list[Evidence]) -> dict:
+    """What each check found on this brief, for the checks panel: counts per check plus a few real examples."""
+    per_check = {}
+    for k in STAGES:
+        states = [c["checks"][k] for c in claims if k in c["checks"]]
+        per_check[k] = {"applies": len(states), "passed": states.count("passed"), "blocked": states.count("blocked")}
+    return {
+        "per_check": per_check,
+        "numbers": {"total": sum(c.checks.numbers_total for c in b.claims),
+                    "ok": sum(c.checks.numbers_ok for c in b.claims)},
+        "number_example": number_example(b.claims, {e.source_id: e for e in evidence}),
+        "date_sentences": sum(1 for c in b.claims if mentions_date(c.text)),
+        "source_tags": sum(len(c.source_ids) for c in b.claims),
+    }
+
+
 def explain_brief(b: Brief, evidence: list[Evidence], settings: Settings) -> dict:
     claims = [explain_claim(c) for c in b.claims]
     totals: Optional[dict[str, Optional[int]]] = None       # None for a check no sentence needed
@@ -121,6 +157,7 @@ def explain_brief(b: Brief, evidence: list[Evidence], settings: Settings) -> dic
         states = {k: [c["checks"][k] for c in claims if k in c["checks"]] for k in STAGES}
         totals = {k: v.count("blocked") if v else None for k, v in states.items()}
     return {
+        "results": check_results(b, claims, evidence),
         "causes": _causes(b, settings.fallback_max_failed_claims) if b.mode == "data_card" else [],
         "blocked": [c for c in claims if c["reasons"]],
         "checks": totals,

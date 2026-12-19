@@ -91,8 +91,18 @@ export interface BlockedClaim {
 	checks: Partial<Record<CheckKey, CheckState>>;
 }
 
+/** What each check found on one brief (backend/app/explain.py, check_results). */
+export interface CheckResults {
+	per_check: Record<CheckKey, { applies: number; passed: number; blocked: number }>;
+	numbers: { total: number; ok: number };
+	number_example: { text: string; source_id: string; display: string } | null;
+	date_sentences: number;
+	source_tags: number;
+}
+
 /** Why sentences were blocked, worked out by backend/app/explain.py. */
 export interface Explain {
+	results?: CheckResults;                    // missing from an API started before it existed
 	causes: { key: CauseKey; text: string }[];
 	blocked: BlockedClaim[];
 	checks: Record<CheckKey, number | null> | null;   // blocked sentences per check; null = nothing to check

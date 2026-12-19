@@ -21,7 +21,7 @@
 	{:else}
 		<div class="none muted">The AI didn't write anything to check.</div>
 	{/if}
-	<div class="foot"><button type="button" class="textbtn" onclick={onrules}>See what each rule means</button></div>
+	<div class="foot"><button type="button" class="textbtn" onclick={onrules}>See details and how each check works</button></div>
 </section>
 
 <style>
