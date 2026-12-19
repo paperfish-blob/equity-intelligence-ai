@@ -1,4 +1,5 @@
-data/
+# The SQLite database, at the repo root only: backend/app/data/ is source code.
+/data/
 backend/.venv/
 backend/.env
 __pycache__/
